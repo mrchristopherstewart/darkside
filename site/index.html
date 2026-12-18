@@ -97,7 +97,7 @@
             "name": "Which browsers work?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Chrome or Edge on a Windows, Linux or ChromeOS computer. The installer talks to the puck over USB with the browser’s Web Serial feature, which those browsers support. Install, restore and update have been tried on a real puck in Chrome. Edge has not yet. Phones and tablets can’t install, but your phone is what you use to upload background images later."
+              "text": "Chrome or Edge on a Windows, Linux or ChromeOS computer. The installer talks to the puck over USB with the browser’s Web Serial feature, which those browsers support. Install, restore and update have been tried on a real puck in Chrome. Edge has not yet. Firefox has had Web Serial since version 151, but DARKSIDE has not been tested with it on a real puck, so the installer and updater don’t allow it yet. Phones and tablets can’t install, but your phone is what you use to upload background images later."
             }
           },
           {
@@ -105,7 +105,7 @@
             "name": "Does it work on a Mac?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Not supported for now. Chrome and Edge on a Mac have been reported to corrupt data read from the puck. Please install from a Windows, Linux or ChromeOS computer."
+              "text": "Mac support is in progress. Chrome and Edge on a Mac have been reported to corrupt data read from the puck, so the installer won’t run there for now. Have a Mac and a Life Puck? Help us test it: sign up as a Mac tester on GitHub. Testing starts read-only. Your puck is read twice and the two copies compared, and nothing is written to it until reads prove reliable. Until then, please install from a Windows, Linux or ChromeOS computer."
             }
           },
           {
@@ -190,7 +190,7 @@
             <li>Install, restore and update tested on a real puck</li>
           </ul>
           <p class="fineprint">
-            Needs Chrome or Edge on Windows, Linux or ChromeOS and a USB-C cable that carries data. Not supported on Mac for now.
+            Needs Chrome or Edge on Windows, Linux or ChromeOS and a USB-C cable that carries data. Mac support is in progress: <a href="#mac">help us test it</a>.
             Already running DARKSIDE? <a href="update.html">Update it here</a>.
           </p>
         </div>
@@ -432,11 +432,11 @@
         </details>
         <details>
           <summary>Which browsers work?</summary>
-          <p>Chrome or Edge on a Windows, Linux or ChromeOS computer. The installer talks to the puck over USB with the browser’s Web Serial feature, which those browsers support. Install, restore and update have been tried on a real puck in Chrome. Edge has not yet. Phones and tablets can’t install, but your phone is what you use to upload background images later.</p>
+          <p>Chrome or Edge on a Windows, Linux or ChromeOS computer. The installer talks to the puck over USB with the browser’s Web Serial feature, which those browsers support. Install, restore and update have been tried on a real puck in Chrome. Edge has not yet. Firefox has had Web Serial since version 151, but DARKSIDE has not been tested with it on a real puck, so the installer and updater don’t allow it yet. Phones and tablets can’t install, but your phone is what you use to upload background images later.</p>
         </details>
-        <details>
+        <details id="mac">
           <summary>Does it work on a Mac?</summary>
-          <p>Not supported for now. Chrome and Edge on a Mac have been reported to corrupt data read from the puck. Please install from a Windows, Linux or ChromeOS computer.</p>
+          <p>Mac support is in progress. Chrome and Edge on a Mac have been reported to corrupt data read from the puck, so the installer won’t run there for now. Have a Mac and a Life Puck? Help us test it: <a href="https://github.com/mrchristopherstewart/darkside/issues/new?template=mac-tester.yml">sign up as a Mac tester on GitHub</a>. Testing starts read-only. Your puck is read twice and the two copies compared, and nothing is written to it until reads prove reliable. Until then, please install from a Windows, Linux or ChromeOS computer.</p>
         </details>
         <details>
           <summary>Does it void anything?</summary>
@@ -493,6 +493,7 @@
             <li><a href="#disclaimer">Disclaimer</a></li>
             <li><a href="#privacy">Privacy</a></li>
             <li><a href="#" data-cookie-settings>Cookie settings</a></li>
+            <li><a href="https://github.com/mrchristopherstewart/darkside/issues/new/choose">Feedback</a></li>
           </ul>
           <p style="margin-top:14px">
             Fonts: <a href="fonts/OFL-chakrapetch.txt">Chakra Petch</a>, <a href="fonts/OFL-jetbrainsmono.txt">JetBrains Mono</a> and <a href="fonts/OFL-michroma.txt">Michroma</a>, each under the SIL Open Font License 1.1.

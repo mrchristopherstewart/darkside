@@ -1545,9 +1545,14 @@ test("browser gate", () => {
   assert.equal(g({ userAgent: macChrome, platform: "MacIntel", hasSerial: true }), "mac-chromium");
   assert.equal(g({ userAgent: `${macChrome} Edg/131.0.0.0`, platform: "MacIntel", hasSerial: true }), "mac-chromium");
   assert.equal(g({ userAgent: "x", userAgentData: { platform: "macOS", brands: [{ brand: "Chromium" }] }, hasSerial: true }), "mac-chromium");
-  assert.equal(g({ userAgent: macFirefox, platform: "MacIntel", hasSerial: true }), "ok");
+  assert.equal(g({ userAgent: macFirefox, platform: "MacIntel", hasSerial: true }), "untested-browser");
   assert.equal(g({ userAgent: macFirefox, platform: "MacIntel", hasSerial: false }), "no-serial");
-  assert.equal(g({ userAgent: winFirefox, platform: "Win32", hasSerial: true }), "ok");
+  assert.equal(g({ userAgent: winFirefox, platform: "Win32", hasSerial: true }), "untested-browser");
+  assert.equal(g({ userAgent: "x", userAgentData: { platform: "Windows", brands: [{ brand: "Chromium" }] }, hasSerial: true }), "ok");
+  for (const env of [{ userAgent: android, hasSerial: true }, { userAgent: win, hasSerial: false },
+    { userAgent: macChrome, platform: "MacIntel", hasSerial: true }, { userAgent: winFirefox, hasSerial: true }]) {
+    assert.doesNotMatch(checkSupport(env).message, /Firefox/, "no gate message sends people to an untested browser");
+  }
   assert.equal(g({ userAgent: android, platform: "Linux armv8l", hasSerial: true }), "mobile");
   assert.equal(g({ userAgent: macChrome, platform: "MacIntel", maxTouchPoints: 5, hasSerial: true }), "mobile");
   assert.match(checkSupport({ userAgent: macChrome, platform: "MacIntel", hasSerial: true }).message, /0xFF/);
@@ -1732,6 +1737,28 @@ test("analytics: event() never throws, sends only known names, and nothing but t
   q.window.gtag = () => { throw new Error("boom"); };
   assert.doesNotThrow(() => q.window.darksideAnalytics.event("update_verified"));
   assert.equal(q.window.dataLayer, undefined, "no consent: no GA event");
+  // browser_no_serial is sent at page load, possibly before count.v4.js: it is retried once on window load.
+  const r = fakePage(null);
+  const loads = [];
+  r.window.document.readyState = "loading";
+  r.window.addEventListener = (t, fn) => loads.push([t, fn]);
+  const late = [];
+  r.window.darksideAnalytics.event("browser_no_serial");
+  assert.equal(loads.length, 1, "queued for window load");
+  r.window.goatcounter.count = (o) => late.push(o);
+  loads[0][1]();
+  assert.deepEqual(JSON.parse(JSON.stringify(late)), [{ path: "browser_no_serial", title: "browser_no_serial", event: true }]);
+  // Once the page has loaded, or when the first send works, nothing is queued.
+  const c = fakePage(null);
+  c.window.document.readyState = "complete";
+  const cl = [];
+  c.window.addEventListener = (t, fn) => cl.push(t);
+  c.window.darksideAnalytics.event("browser_no_serial");
+  c.window.goatcounter.count = () => {};
+  c.window.darksideAnalytics.event("browser_no_serial");
+  c.window.document.readyState = "loading";
+  c.window.darksideAnalytics.event("browser_no_serial");
+  assert.equal(cl.length, 0, "no load listener after load or after a successful send");
   delete q.window.darksideAnalytics.event; // the call sites tolerate a missing module too
   assert.doesNotThrow(() => { try { q.window.darksideAnalytics?.event?.("update_verified"); } catch {} });
 });
@@ -1755,6 +1782,7 @@ test("static: analytics wiring on every page, call sites carry no device data, p
     assert.match(html, /<script src="\/?js\/analytics-config\.js"( defer)?><\/script>\s*<script src="\/?js\/analytics\.js"( defer)?><\/script>/, `${page} loads analytics`);
     assert.match(html, /data-cookie-settings/, `${page}: Cookie settings link`);
     assert.match(html, /#privacy"/, `${page}: privacy link`);
+    assert.match(html, /href="https:\/\/github\.com\/mrchristopherstewart\/darkside\/issues\/new\/choose">Feedback</, `${page}: Feedback link`);
     assert.doesNotMatch(html, /<script[^>]+src="[^"]*(googletagmanager|gtag|zgo\.at)/, `${page}: gtag/GoatCounter never a <script src> in HTML`);
     assert.doesNotMatch(html, /G-ZPG3L0KNWV/, `${page}: GA id lives only in analytics-config.js`);
   }
@@ -1762,9 +1790,10 @@ test("static: analytics wiring on every page, call sites carry no device data, p
     ...readFileSync(join(web, "js", "install", "app.js"), "utf8").split("\n"),
     ...readFileSync(join(web, "js", "updater.js"), "utf8").split("\n"),
   ].filter((l) => /darksideAnalytics/.test(l));
-  assert.deepEqual(lines.map((l) => l.match(/event\(([^)]*)\)/)[1]), ['"install_verified"', '"update_verified"']);
+  assert.deepEqual(lines.map((l) => l.match(/event\(([^)]*)\)/)[1]),
+    ['"install_verified"', '"browser_no_serial"', '"browser_no_serial"', '"update_verified"']);
   for (const l of lines) {
-    assert.match(l, /try \{ window\.darksideAnalytics\?\.event\("(install|update)_verified"\); \} catch \{\}/);
+    assert.match(l, /try \{ window\.darksideAnalytics\?\.event\("((install|update)_verified|browser_no_serial)"\); \} catch \{\}/);
     assert.doesNotMatch(l.slice(l.indexOf("try {")), /mac|\bd\.|version|sha|md5|name|log|file/i, "no device data in an analytics call");
   }
   const js = readFileSync(join(web, "js", "analytics.js"), "utf8");

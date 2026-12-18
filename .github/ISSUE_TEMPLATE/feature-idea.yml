@@ -1,0 +1,16 @@
+name: Feature idea
+description: Suggest something DARKSIDE could do better at the table.
+labels: ["idea"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What would you like the puck to do?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: When would you use it?
+      description: The game or the moment at the table where it would help.

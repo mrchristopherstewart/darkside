@@ -13,6 +13,8 @@ flash) used at the Star Wars: Unlimited table.
 
 ## Status: release candidate
 
+The browser and website notes below describe the live site, which can be newer than this tag (see CHANGELOG.md).
+
 - The firmware has been tested on the bench and in a simulator.
 - **Tested on a real puck, in Chrome on Windows 11:** a first install from the original software (twice), a restore
   back to the original software, and an update through Update mode with settings and images kept. The backup the page
@@ -23,7 +25,10 @@ flash) used at the Star Wars: Unlimited table.
 - After a restore the puck switches itself off; one short press of the button brings the original software up.
 - The installer supports Chrome and Edge on Windows, Linux and ChromeOS. It refuses Mac for now (Chromium on macOS has
   been reported to corrupt data read from the puck) and refuses phones and tablets. The updater lets a Mac through,
-  untested, because every write it makes is checked against an MD5 the chip computes.
+  untested, because every write it makes is checked against an MD5 the chip computes. Both refuse Firefox and other
+  non-Chromium browsers until one has been tested on a real puck (Firefox has had Web Serial since version 151).
+- The installer fetches the firmware from the website, so download counts on this release page cover manual
+  downloads only.
 
 ## Features
 
@@ -82,4 +87,6 @@ configuration (`sdkconfig.release`): no development marker and no debug serial c
 
 - Browser install, restore and update are tested on one real puck in Chrome on Windows 11 only; Edge and the
   recovery steps after an interrupted write are not yet tested on a puck (see Status).
+- Mac: the installer refuses Chrome and Edge on macOS. Mac support is in progress. Mac owners can sign up to help test
+  (issue template "Mac tester sign-up").
 - The firmware UI simulator's screenshot checks use helper scripts that are not in this repository yet.

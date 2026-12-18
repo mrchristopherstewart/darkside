@@ -1,0 +1,44 @@
+name: Bug report
+description: Something went wrong with the installer, the updater or the firmware on the puck.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please don't post MAC addresses, file paths or anything personal.
+        On the installer, **Send report** opens a separate report with your log filled in, with addresses and paths masked. Use this form for anything else.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - Installer (install.html)
+        - Updater (update.html)
+        - On the puck
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw on the page and on the puck.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: DARKSIDE version
+      description: Settings > System on the puck, or the version the page showed.
+      placeholder: 1.0.0-rc2
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and computer
+      placeholder: Chrome 131 on Windows 11
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: On the installer, click **Copy log**. On the updater, click **Copy diagnostics**. Paste it here. Check it for anything personal first.
+      render: text

@@ -1,0 +1,50 @@
+name: Mac tester sign-up
+description: Have a Mac and a Life Puck? Help get Mac support working.
+title: "Mac tester: "
+labels: ["mac-tester"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. On a Mac, Chrome and Edge have been reported to corrupt data read from the puck, so the installer doesn't run there yet.
+
+        **How testing works:** it starts read-only. You read your puck twice and compare the two copies' checksums. Nothing is written to your puck until reads prove reliable. We'll post the exact steps in this issue. Please don't run anything on your puck before then.
+  - type: input
+    id: mac
+    attributes:
+      label: Mac model and chip
+      placeholder: MacBook Air, M2
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: macOS 15.2
+    validations:
+      required: true
+  - type: checkboxes
+    id: browsers
+    attributes:
+      label: Browsers you can use
+      options:
+        - label: Chrome
+        - label: Edge
+        - label: Firefox
+  - type: dropdown
+    id: puck
+    attributes:
+      label: What runs on your puck now?
+      options:
+        - The original MetalFab software
+        - DARKSIDE
+        - Not sure
+    validations:
+      required: true
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Read-only first
+      options:
+        - label: I understand testing starts read-only, and I'll keep any backup safe.
+          required: true

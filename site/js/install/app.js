@@ -329,6 +329,7 @@ if (!gate.ok) {
   $("gate").hidden = false;
   $("gate-text").textContent = gate.message;
   log.add(`browser gate: ${gate.reason}`);
+  if (gate.reason === "no-serial") try { window.darksideAnalytics?.event("browser_no_serial"); } catch {}
 }
 refreshStart();
 

@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to DARKSIDE are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+The firmware version and the website are tracked together: website-only changes are listed under
+**Unreleased** until the next firmware release.
+
+## [Unreleased]
+
+### Added
+- Website analytics: GoatCounter (no cookies) on every page, and Google Analytics only after Accept in the cookie
+  banner. The installer and updater send only the event names `install_verified`, `update_verified` and
+  `browser_no_serial`, never anything about the puck.
+- Search basics: page titles, descriptions, share cards and structured data, and a clearer home page.
+- Issue templates (bug report, feature idea, Mac tester sign-up), GitHub Discussions and a Feedback link in the
+  site footer.
+
+### Changed
+- The installer and updater now refuse Firefox and other non-Chromium browsers until one has been tested on a real
+  puck. Firefox has had Web Serial since version 151.
+- The Mac FAQ now invites Mac owners to help test. Chrome and Edge on macOS stay blocked in the installer.
+
+## [1.0.0-rc2] - 2026-12-18
+
+First public pre-release.
+
+### Added
+- Firmware for the MetalFab Life Puck (ESP32-C3, 4 MB): undo and history, hold-to-confirm, coin flip, match timer,
+  your own backgrounds over Wi-Fi, 1P/2P, standby and true power-off, battery display, brightness, Update mode.
+- Browser installer with a full, checked backup before anything is written, and restore.
+- Browser updater that rewrites only the app.
+
+### Changed
+- Since rc1: the screen stays off until the first frame is drawn, so there is no panel static at power-on.
+
+[Unreleased]: https://github.com/mrchristopherstewart/darkside/compare/v1.0.0-rc2...HEAD
+[1.0.0-rc2]: https://github.com/mrchristopherstewart/darkside/releases/tag/v1.0.0-rc2

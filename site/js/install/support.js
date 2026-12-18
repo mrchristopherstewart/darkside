@@ -26,7 +26,7 @@ export function detectEnvironment() {
  * Decide whether this browser may run the installer or updater.
  * @param {{userAgent?: string, userAgentData?: {mobile?: boolean, platform?: string, brands?: {brand: string}[]},
  *   platform?: string, maxTouchPoints?: number, hasSerial?: boolean}} [env]
- * @returns {{ok: boolean, reason: "ok"|"mobile"|"no-serial"|"mac-chromium", message: string}}
+ * @returns {{ok: boolean, reason: "ok"|"mobile"|"no-serial"|"mac-chromium"|"untested-browser", message: string}}
  */
 export function checkSupport(env = detectEnvironment()) {
   const { userAgent = "", userAgentData, platform = "", maxTouchPoints = 0, hasSerial = false } = env;
@@ -36,7 +36,7 @@ export function checkSupport(env = detectEnvironment()) {
     return {
       ok: false,
       reason: "mobile",
-      message: "Phones and tablets can't do this. Please use a Windows, Linux or ChromeOS computer, or a Mac with Firefox.",
+      message: "Phones and tablets can't do this. Please use Chrome or Edge on a Windows, Linux or ChromeOS computer.",
     };
   }
   if (!hasSerial) {
@@ -44,7 +44,7 @@ export function checkSupport(env = detectEnvironment()) {
       ok: false,
       reason: "no-serial",
       message: "This browser can't talk to USB serial devices (Web Serial is missing). Use Chrome or Edge on " +
-        "Windows, Linux or ChromeOS, or a version of Firefox that has Web Serial.",
+        "Windows, Linux or ChromeOS.",
     };
   }
   const chromium = CHROMIUM_RE.test(userAgent) || !!userAgentData?.brands?.some((b) => /Chromium/i.test(b.brand));
@@ -53,8 +53,18 @@ export function checkSupport(env = detectEnvironment()) {
       ok: false,
       reason: "mac-chromium",
       message: "On a Mac, Chrome, Edge and other Chromium browsers have been reported to corrupt data read from " +
-        "the puck (runs of 0xFF bytes), so a backup could be silently wrong. Please use Firefox with Web Serial, " +
-        "or a Windows, Linux or ChromeOS computer.",
+        "the puck (runs of 0xFF bytes), so a backup could be silently wrong. Please use a Windows, Linux or " +
+        "ChromeOS computer. Mac support is in progress: see the FAQ to help test it.",
+    };
+  }
+  // Firefox (151 and later) and other non-Chromium browsers may have Web Serial, but none has been tried on a
+  // real puck yet. Refuse them until one has.
+  if (!chromium) {
+    return {
+      ok: false,
+      reason: "untested-browser",
+      message: "This browser has Web Serial, but DARKSIDE has not been tested with it on a real puck yet. " +
+        "Please use Chrome or Edge on Windows, Linux or ChromeOS.",
     };
   }
   return { ok: true, reason: "ok", message: "" };

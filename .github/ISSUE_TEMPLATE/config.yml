@@ -1,0 +1,9 @@
+# Blank issues stay on: the installer's "Send report" link opens a prefilled blank issue.
+blank_issues_enabled: true
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/mrchristopherstewart/darkside/discussions
+    about: Ask a question or talk about DARKSIDE with other players.
+  - name: User guide
+    url: https://darkside.mrchrisstewart.com/guide.html
+    about: How to use DARKSIDE on your Life Puck.
