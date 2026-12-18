@@ -24,7 +24,7 @@ import {
   buildPartitionTable, checkPartitionTable, DARKSIDE_PARTITIONS, hasDarksideLayout, partitionTableSector,
 } from "../js/install/partitions.js";
 import { MAX_URL, redact, reportUrl } from "../js/install/report.js";
-import { checkSupport } from "../js/install/support.js";
+import { BLOCKED_EVENTS, checkSupport } from "../js/install/support.js";
 import { FastTransport } from "../js/install/transport.js";
 import { ESPLoader } from "../js/vendor/esptool-js/bundle.js";
 
@@ -1791,9 +1791,21 @@ test("static: analytics wiring on every page, call sites carry no device data, p
     ...readFileSync(join(web, "js", "updater.js"), "utf8").split("\n"),
   ].filter((l) => /darksideAnalytics/.test(l));
   assert.deepEqual(lines.map((l) => l.match(/event\(([^)]*)\)/)[1]),
-    ['"install_verified"', '"browser_no_serial"', '"browser_no_serial"', '"update_verified"']);
+    ['"install_verified"', "BLOCKED_EVENTS[gate.reason]", "BLOCKED_EVENTS[support.reason]", '"update_verified"']);
+  // Every refusal reason maps to one fixed event name that analytics.js accepts, and nothing else does.
+  // Read the refusal reasons from support.js itself, so a new reason without an event fails here.
+  const reasons = [...new Set([...readFileSync(join(web, "js", "install", "support.js"), "utf8")
+    .matchAll(/reason: "([a-z-]+)"/g)].map((m) => m[1]))].filter((r) => r !== "ok");
+  assert.deepEqual(Object.keys(BLOCKED_EVENTS).sort(), reasons.sort());
+  const p = fakePage("granted");
+  const sent = [];
+  p.window.goatcounter.count = (o) => sent.push(o.path);
+  for (const n of Object.values(BLOCKED_EVENTS)) p.window.darksideAnalytics.event(n);
+  p.window.darksideAnalytics.event(undefined); // BLOCKED_EVENTS["ok"] on an allowed browser
+  p.window.darksideAnalytics.event({ toString: () => "browser_mobile" });
+  assert.deepEqual(sent, Object.values(BLOCKED_EVENTS));
   for (const l of lines) {
-    assert.match(l, /try \{ window\.darksideAnalytics\?\.event\("((install|update)_verified|browser_no_serial)"\); \} catch \{\}/);
+    assert.match(l, /try \{ window\.darksideAnalytics\?\.event\(("(install|update)_verified"|BLOCKED_EVENTS\[(gate|support)\.reason\])\); \} catch \{\}/);
     assert.doesNotMatch(l.slice(l.indexOf("try {")), /mac|\bd\.|version|sha|md5|name|log|file/i, "no device data in an analytics call");
   }
   const js = readFileSync(join(web, "js", "analytics.js"), "utf8");

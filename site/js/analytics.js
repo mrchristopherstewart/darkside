@@ -1,7 +1,8 @@
 // Site analytics: GoatCounter (cookieless, always on) and Google Analytics 4 (only after Accept).
-// Settings live in js/analytics-config.js. Nothing here touches Web Serial; the installer and updater
-// only call darksideAnalytics.event("install_verified" | "update_verified" | "browser_no_serial"), which
-// never throws. The page passes only the event name (GoatCounter adds its usual screen size, as on any page view).
+// Settings live in js/analytics-config.js. Nothing here touches Web Serial. The installer and updater only
+// call darksideAnalytics.event() with a fixed name from EVENTS below (a finished install or update, or why
+// the browser was refused), which never throws. The page passes only the event name (GoatCounter adds its
+// usual screen size, as on any page view).
 (function (w) {
   "use strict";
   var d = w.document;
@@ -11,6 +12,8 @@
   // SHA-384 of count.v4.js, computed locally on 2026-12-18 and matching the value published at
   // https://www.goatcounter.com/help/countjs-versions.
   var GOATCOUNTER_SRI = "sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+";
+  var EVENTS = ["install_verified", "update_verified", "browser_no_serial", "browser_mobile",
+    "browser_mac_chromium", "browser_untested"];
   var gaLoaded = false;
   var banner = null;
 
@@ -106,7 +109,7 @@
   // Fire-and-forget. Only the fixed event name leaves the page: no device data, ever.
   function event(name) {
     try {
-      if (name !== "install_verified" && name !== "update_verified" && name !== "browser_no_serial") return;
+      if (typeof name !== "string" || EVENTS.indexOf(name) === -1) return;
       if (gaLoaded && readChoice() === "granted" && typeof w.gtag === "function") w.gtag("event", name);
       // An event sent while the page loads can arrive before count.v4.js: retry once on window load.
       if (!countGC(name) && d.readyState !== "complete" && typeof w.addEventListener === "function") {

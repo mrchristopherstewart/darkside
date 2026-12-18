@@ -7,7 +7,7 @@ import { USB_FILTERS } from "./constants.js";
 import { checkReleaseManifest, defaultDeps, fetchReleaseManifest, runInstall, runRecovery, runRestore } from "./flow.js";
 import { sha256Hex } from "./md5.js";
 import { createLog, reportUrl } from "./report.js";
-import { checkSupport } from "./support.js";
+import { BLOCKED_EVENTS, checkSupport } from "./support.js";
 
 const $ = (id) => document.getElementById(id);
 const logBox = $("log");
@@ -329,7 +329,7 @@ if (!gate.ok) {
   $("gate").hidden = false;
   $("gate-text").textContent = gate.message;
   log.add(`browser gate: ${gate.reason}`);
-  if (gate.reason === "no-serial") try { window.darksideAnalytics?.event("browser_no_serial"); } catch {}
+  try { window.darksideAnalytics?.event(BLOCKED_EVENTS[gate.reason]); } catch {}
 }
 refreshStart();
 

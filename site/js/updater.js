@@ -9,12 +9,12 @@ import { guardWrite } from "./guard.js";
 // macOS is allowed here (unlike the installer): every write is checked against an MD5 the chip
 // computes before the puck is restarted, so a corrupted transfer is caught while the puck is still in
 // Update mode. Mac is untested, so it gets a note.
-import { checkSupport } from "./install/support.js";
+import { BLOCKED_EVENTS, checkSupport } from "./install/support.js";
 // Open the port with a 1 MiB receive buffer (Chrome overflows with the 255-byte default).
 const SERIAL_BUFFER_SIZE = 1048576;
 const gate = checkSupport();
 const support = gate.reason === "mac-chromium" ? { ...gate, ok: true } : gate;
-if (gate.reason === "no-serial") try { window.darksideAnalytics?.event("browser_no_serial"); } catch {}
+if (!support.ok) try { window.darksideAnalytics?.event(BLOCKED_EVENTS[support.reason]); } catch {}
 const MAC_NOTE = "Updating from a Mac has not been tested yet. If a transfer goes wrong, the updater's check should stop " +
   "it before the puck restarts. The puck should stay in Update mode, so you can run the update again. Please report how it went " +
   "(Copy diagnostics).";

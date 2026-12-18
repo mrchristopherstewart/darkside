@@ -11,8 +11,9 @@ The firmware version and the website are tracked together: website-only changes 
 
 ### Added
 - Website analytics: GoatCounter (no cookies) on every page, and Google Analytics only after Accept in the cookie
-  banner. The installer and updater send only the event names `install_verified`, `update_verified` and
-  `browser_no_serial`, never anything about the puck.
+  banner. The installer and updater send only fixed event names: `install_verified` and `update_verified`, and
+  why a browser was refused (`browser_no_serial`, `browser_mobile`, `browser_mac_chromium`, `browser_untested`).
+  Never anything about the puck.
 - Search basics: page titles, descriptions, share cards and structured data, and a clearer home page.
 - Issue templates (bug report, feature idea, Mac tester sign-up), GitHub Discussions and a Feedback link in the
   site footer.

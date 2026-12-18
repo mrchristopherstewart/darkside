@@ -55,8 +55,9 @@ The website counts visits with [GoatCounter](https://www.goatcounter.com/) on ev
 personal data). [Google Analytics 4](https://marketingplatform.google.com/about/analytics/) runs only after a
 visitor clicks **Accept** in the cookie banner, with Google signals and ad personalisation off and its automatic
 outbound-link, download, form and site-search tracking off. The installer and updater send one event each,
-`install_verified` or `update_verified`, with only that name: nothing about the puck (no MAC address, file
-names, versions or log text) is ever sent.
+with only its name: `install_verified` or `update_verified` when an install or update finishes, or why the
+browser can't run them (`browser_no_serial`, `browser_mobile`, `browser_mac_chromium` or `browser_untested`).
+Nothing about the puck (no MAC address, file names, versions or log text) is ever sent.
 
 - Hosts: `gc.zgo.at` (GoatCounter script, version-pinned with SRI), `darkside.goatcounter.com` (counts),
   `www.googletagmanager.com` (gtag.js, after Accept), `*.google-analytics.com` and `*.analytics.google.com`

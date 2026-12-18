@@ -7,6 +7,14 @@
 const MOBILE_RE = /Android|iPhone|iPad|iPod/i;
 const CHROMIUM_RE = /Chrome\/|Chromium\/|CriOS\/|Edg\/|EdgA\/|OPR\/|Vivaldi\/|Brave\//;
 
+/** Analytics event sent when a page refuses the browser: one fixed name per reason, nothing else. */
+export const BLOCKED_EVENTS = Object.freeze({
+  "no-serial": "browser_no_serial",
+  mobile: "browser_mobile",
+  "mac-chromium": "browser_mac_chromium",
+  "untested-browser": "browser_untested",
+});
+
 /**
  * Read the environment from the global navigator (browser only).
  * @returns {object} input for checkSupport
