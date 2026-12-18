@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Darkside images</title>
+<style>
+:root{--bg:#05070D;--panel:#0B1222;--line:#1B2A44;--cyan:#00E5FF;--mag:#FF2BD6;--lime:#39FF88;--amber:#FFC400;--red:#FF3B5C;--text:#E6F7FF;--dim:#7E9BB5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,sans-serif;padding:12px 16px 40px;max-width:560px;margin:0 auto}
+h1{font-size:18px;letter-spacing:1px;color:var(--cyan);margin:4px 0 6px}
+h2{font-size:15px;letter-spacing:1px;color:var(--dim);margin:20px 0 8px;text-transform:uppercase}
+p.how{color:var(--dim);font-size:13px;margin:0 0 10px}
+#banner{background:#2a2108;border:1px solid var(--amber);color:var(--amber);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+#slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.slot{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center;font-size:12px}
+.slot canvas{width:60px;height:60px;border-radius:50%;background:#000;display:block;margin:0 auto 4px}
+.slot .n{color:var(--dim)}
+.slot button{font-size:11px;padding:3px 6px;margin:2px}
+button,select,input{font:inherit;color:var(--text);background:var(--line);border:1px solid #2c4166;border-radius:6px;padding:6px 10px}
+button.go{background:var(--cyan);color:#000;font-weight:600;border:0}
+button:disabled{opacity:.4}
+.pick{position:relative;overflow:hidden;display:block;text-align:center;background:var(--cyan);color:#000;font-weight:700;font-size:17px;border-radius:10px;padding:14px;cursor:pointer}
+.pick:focus-within{outline:2px solid var(--text);outline-offset:2px}
+/* Phase 4.2: the file input itself covers the whole button, so a tap lands on the input (no label activation) */
+.pick input{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.alt{margin:8px 0 0;color:var(--dim);font-size:13px}
+.alt input{display:block;width:100%;margin-top:4px}
+#sheet{background:#2a2108;border:1px solid var(--amber);color:var(--amber);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:14px}
+#sheet ol{margin:6px 0;padding-left:20px}
+#sheet .fb{font-size:13px;margin-top:6px}
+#cont{display:block;width:100%;margin:8px 0 2px;background:var(--amber);color:#000;font-weight:700;font-size:17px;border:0;border-radius:10px;padding:14px}
+#help{background:#2a2108;border:1px solid var(--amber);color:var(--amber);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:14px}
+#help p{margin:0 0 6px}
+.slot.retry canvas{opacity:.3}
+.slot.retry .n{color:var(--amber)}
+label{display:block;margin:8px 0 2px;color:var(--dim);font-size:13px}
+label.pick{color:#000;margin:0}
+input[type=range]{width:100%;padding:0}
+#preview{width:240px;height:240px;border-radius:50%;display:block;margin:10px auto 2px;touch-action:none;background:#000}
+#cap{text-align:center;color:var(--dim);font-size:12px;margin-bottom:6px}
+#cap2{text-align:center;color:var(--dim);font-size:11px;margin:-4px 0 6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#why{color:var(--amber);font-size:13px}
+#msg{min-height:1.4em;margin-top:8px}
+.ok{color:var(--lime)}.err{color:var(--red)}
+progress{width:100%}
+</style>
+</head>
+<body>
+<h1>DARKSIDE &middot; IMAGES</h1>
+<p class="how">Choose a photo, frame it in the circle, then upload it to a slot. On the puck, pick it in Menu &rsaquo; Colours. A dark band behind the life number keeps it readable on any photo.</p>
+<div id="banner" hidden>Preview only: not connected to the puck. Join the puck's Wi-Fi (Settings &rarr; Wi-Fi on the puck) to upload.</div>
+<div id="sheet" hidden></div>
+<div id="help" hidden></div>
+<div class="card">
+  <label class="pick" id="pick">Choose image<input type="file" id="file" accept="image/*"></label>
+  <div class="alt"><label for="file2">Nothing opens? Try this one (any file):</label><input type="file" id="file2"></div>
+  <canvas id="preview" width="240" height="240"></canvas>
+  <div id="cap">Choose an image to see how it will look on the puck</div>
+  <div id="cap2" hidden>The number is the puck's own font and colour. Not drawn here: the puck's chip, timer and battery plates; the glass shows colours a little differently.</div>
+  <label for="players">Preview</label>
+  <select id="players"><option value="1">1 player</option><option value="2">2 players (each half shows the middle of the image)</option></select>
+  <label for="zoom">Zoom</label><input type="range" id="zoom" min="50" max="400" value="100">
+  <label for="panx">Left / right</label><input type="range" id="panx" min="-100" max="100" value="0">
+  <label for="pany">Up / down</label><input type="range" id="pany" min="-100" max="100" value="0">
+  <label for="band">Readability band (where the number sits)</label>
+  <select id="band"><option value="light" selected>3:1 band (recommended)</option><option value="strong">Strong band (4.5:1)</option></select>
+  <div class="row"><label><input type="checkbox" id="dither" checked> Dither (smoother gradients)</label></div>
+  <label for="name">Name (up to 23 letters)</label><input type="text" id="name" maxlength="23" placeholder="e.g. Team logo">
+  <label for="slot">Slot</label><select id="slot"></select>
+  <div class="row" style="margin-top:10px"><button class="go" id="up" disabled>Upload</button><span id="why">Choose an image first</span><progress id="prog" max="100" value="0" hidden></progress></div>
+  <div id="msg"></div>
+</div>
+<h2>On the puck</h2>
+<div id="slots"></div>
+
+<script id="lpconv">
+// ==LPCONV== The image conversion: pure functions, no DOM. tools\test_web_convert.py runs this block under Node and
+// compares its bytes with tools\make_slot_image.py (an independent Python version of the same steps).
+// Steps (docs\PHASE4-BUILD.md "The phone page"): crop a square from the decoded photo (zoom and pan) and scale it to
+// 240 x 240 (box average when shrinking, bilinear when growing; outside the photo is black); then the number's
+// readability: a baked dark band (rows 24..215: blend toward #05070D, then more until every band pixel has 3:1
+// ("light", the default: the owner's C2-FALLBACK ruling) or 4.5:1 ("strong") contrast with white digits); 'none'
+// (tools only) is the plain image; quantise to RGB565 (optional Floyd-Steinberg); black outside the circle; then the
+// 64-byte slot header with the pixels' CRC-32 and flags 0. All integer arithmetic, so every browser gives the same
+// bytes.
+var LP = (function () {
+  'use strict';
+  var W = 240, H = 240, PIX = W * H * 2, HDR = 64;
+  var BAND_Y0 = 24, BAND_Y1 = 215, FEATHER = 8, DARK = 0x05070D;
+  // per band: the first blend toward DARK (of 256) and the most luminance a band pixel may keep (units 1e4 * 65535):
+  // white digits at 4.5:1 ("strong") or 3:1 ("light", the owner's fallback ratio; aimed at 3.1:1 so RGB565 rounding
+  // cannot take a pixel below 3:1)
+  var BANDS = { strong: { a0: 160, lmax: 120147500 }, light: { a0: 64, lmax: 189205887 } };
+  var LIN = new Array(256);
+  for (var v = 0; v < 256; v++) {
+    var c = v / 255;
+    var l = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    LIN[v] = Math.floor(l * 65535 + 0.5);
+  }
+  function lum(r, g, b) { return 2126 * LIN[r] + 7152 * LIN[g] + 722 * LIN[b]; }
+  var CRC = new Array(256);
+  for (var n = 0; n < 256; n++) {
+    var k = n;
+    for (var j = 0; j < 8; j++) k = (k & 1) ? (0xEDB88320 ^ (k >>> 1)) : (k >>> 1);
+    CRC[n] = k >>> 0;
+  }
+  function crc32(bytes, crc) {
+    crc = (crc === undefined ? 0 : crc) ^ 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) crc = CRC[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  // The crop: a square of side `side` source pixels centred at (cx, cy), onto 240 x 240. src: RGBA bytes.
+  function resample(src, sw, sh, cx, cy, side) {
+    var out = new Uint8Array(W * H * 3), s = side / W, x0 = cx - side / 2, y0 = cy - side / 2;
+    function px(x, y, c) { return (x < 0 || y < 0 || x >= sw || y >= sh) ? 0 : src[(y * sw + x) * 4 + c]; }
+    for (var oy = 0; oy < H; oy++) {
+      for (var ox = 0; ox < W; ox++) {
+        var o = (oy * W + ox) * 3, c;
+        if (s >= 1) {
+          var ia = Math.floor(x0 + ox * s), ib = Math.floor(x0 + (ox + 1) * s);
+          var ja = Math.floor(y0 + oy * s), jb = Math.floor(y0 + (oy + 1) * s);
+          if (ib <= ia) ib = ia + 1;
+          if (jb <= ja) jb = ja + 1;
+          var cnt = (ib - ia) * (jb - ja);
+          for (c = 0; c < 3; c++) {
+            var sum = 0;
+            for (var y = ja; y < jb; y++) for (var x = ia; x < ib; x++) sum += px(x, y, c);
+            out[o + c] = Math.floor((2 * sum + cnt) / (2 * cnt));
+          }
+        } else {
+          var u = x0 + (ox + 0.5) * s - 0.5, w = y0 + (oy + 0.5) * s - 0.5;
+          var fx = Math.floor(u), fy = Math.floor(w);
+          var tx = Math.floor((u - fx) * 256 + 0.5), ty = Math.floor((w - fy) * 256 + 0.5);
+          for (c = 0; c < 3; c++) {
+            var top = px(fx, fy, c) * (256 - tx) + px(fx + 1, fy, c) * tx;
+            var bot = px(fx, fy + 1, c) * (256 - tx) + px(fx + 1, fy + 1, c) * tx;
+            out[o + c] = Math.floor((top * (256 - ty) + bot * ty + 32768) / 65536);
+          }
+        }
+      }
+    }
+    return out;
+  }
+  // Blend toward the band colour; inside the band, more (in steps of 16/256) until the contrast holds.
+  function band(rgb, mode) {
+    var P = BANDS[mode];
+    if (!P) return;   // 'none': no band (a plain image)
+    var br = DARK >> 16 & 255, bg = DARK >> 8 & 255, bb = DARK & 255;
+    for (var y = BAND_Y0 - FEATHER; y <= BAND_Y1 + FEATHER; y++) {
+      var inside = y >= BAND_Y0 && y <= BAND_Y1;
+      var a0 = inside ? P.a0 : Math.floor(P.a0 * (FEATHER + 1 - (y < BAND_Y0 ? BAND_Y0 - y : y - BAND_Y1)) / (FEATHER + 1));
+      for (var x = 0; x < W; x++) {
+        var o = (y * W + x) * 3, r = rgb[o], g = rgb[o + 1], b = rgb[o + 2], a = a0, nr, ng, nb;
+        for (;;) {
+          nr = (r * (256 - a) + br * a + 128) >> 8;
+          ng = (g * (256 - a) + bg * a + 128) >> 8;
+          nb = (b * (256 - a) + bb * a + 128) >> 8;
+          if (!inside || a >= 256 || lum(nr, ng, nb) <= P.lmax) break;
+          a = Math.min(256, a + 16);
+        }
+        rgb[o] = nr; rgb[o + 1] = ng; rgb[o + 2] = nb;
+      }
+    }
+  }
+  // The colour the digits are chosen against (the header's band_rgb): the band's, or with no band the mean of rows
+  // 24..215 (the puck picks white or ink by contrast with it).
+  function bandRgb(rgb, mode) {
+    if (BANDS[mode]) return DARK;
+    var s = [0, 0, 0], cnt = (BAND_Y1 - BAND_Y0 + 1) * W;
+    for (var y = BAND_Y0; y <= BAND_Y1; y++) for (var x = 0; x < W; x++) for (var c = 0; c < 3; c++) s[c] += rgb[(y * W + x) * 3 + c];
+    return (Math.floor((2 * s[0] + cnt) / (2 * cnt)) << 16 | Math.floor((2 * s[1] + cnt) / (2 * cnt)) << 8 | Math.floor((2 * s[2] + cnt) / (2 * cnt))) >>> 0;
+  }
+  // RGB888 -> RGB565 big-endian, optional Floyd-Steinberg (errors in integers, shifts floor like Python's >>).
+  function quantize(rgb, dither) {
+    var out = new Uint8Array(PIX), err = [new Int32Array((W + 2) * 2), new Int32Array((W + 2) * 2), new Int32Array((W + 2) * 2)];
+    var bits = [5, 6, 5];
+    for (var y = 0; y < H; y++) {
+      var cur = (y & 1) * (W + 2), nxt = ((y + 1) & 1) * (W + 2);
+      for (var c = 0; c < 3; c++) for (var i = 0; i < W + 2; i++) err[c][nxt + i] = 0;
+      for (var x = 0; x < W; x++) {
+        var q = [0, 0, 0];
+        for (c = 0; c < 3; c++) {
+          var m = (1 << bits[c]) - 1, v = rgb[(y * W + x) * 3 + c] + (dither ? err[c][cur + x + 1] : 0);
+          v = v < 0 ? 0 : v > 255 ? 255 : v;
+          var qv = Math.floor((v * m + 127) / 255), back = Math.floor((qv * 255 + (m >> 1)) / m), e = v - back;
+          q[c] = qv;
+          if (dither) {
+            err[c][cur + x + 2] += (e * 7) >> 4;
+            err[c][nxt + x] += (e * 3) >> 4;
+            err[c][nxt + x + 1] += (e * 5) >> 4;
+            err[c][nxt + x + 2] += e >> 4;
+          }
+        }
+        var p = q[0] << 11 | q[1] << 5 | q[2];
+        out[(y * W + x) * 2] = p >> 8;
+        out[(y * W + x) * 2 + 1] = p & 255;
+      }
+    }
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      var dx = 2 * x + 1 - W, dy = 2 * y + 1 - H;
+      if (dx * dx + dy * dy > W * W) { out[(y * W + x) * 2] = 0; out[(y * W + x) * 2 + 1] = 0; }
+    }
+    return out;
+  }
+  function nameOk(s) { return typeof s === 'string' && s.length <= 23 && /^[\x20-\x7E]*$/.test(s) && !/["\\<>&]/.test(s); }
+  function header(pix, mode, brgb, name) {
+    var h = new Uint8Array(HDR), d = new DataView(h.buffer);
+    h.set([0x4C, 0x50, 0x49, 0x4D]); h[4] = 1; h[5] = 1;
+    d.setUint16(6, W, true); d.setUint16(8, H, true);
+    var banded = !!BANDS[mode];
+    d.setUint16(10, banded ? BAND_Y0 : 0xFFFF, true); d.setUint16(12, banded ? BAND_Y1 : 0xFFFF, true);
+    d.setUint16(14, 0, true); d.setUint32(16, brgb, true); d.setUint32(20, PIX, true); d.setUint32(24, crc32(pix), true);
+    for (var i = 0; i < name.length; i++) h[28 + i] = name.charCodeAt(i);
+    d.setUint32(60, crc32(h.subarray(0, 60)), true);
+    return h;
+  }
+  // The whole conversion. opts: {zoom 0.5..4 (below 1: zoomed out, black around the photo), panx, pany in -1..1,
+  // band 'light' (3:1, the default) | 'strong' | 'none' (tools only: no band), dither, name}.
+  function convert(src, sw, sh, opts) {
+    var zoom = Math.min(4, Math.max(0.5, opts.zoom || 1)), side = Math.min(sw, sh) / zoom;
+    var cx = sw / 2 + (opts.panx || 0) * (sw - side) / 2, cy = sh / 2 + (opts.pany || 0) * (sh - side) / 2;
+    var mode = BANDS[opts.band] || opts.band === 'none' ? opts.band : 'light', name = opts.name || '';
+    if (!nameOk(name)) throw new Error('name: up to 23 printable ASCII characters, without " \\ < > &');
+    var rgb = resample(src, sw, sh, cx, cy, side);
+    var brgb = bandRgb(rgb, mode);
+    band(rgb, mode);
+    var pix = quantize(rgb, !!opts.dither), hdr = header(pix, mode, brgb, name);
+    var body = new Uint8Array(HDR + PIX);
+    body.set(hdr); body.set(pix, HDR);
+    return { pixels: pix, header: hdr, body: body, band_rgb: brgb };
+  }
+  return { convert: convert, crc32: crc32, resample: resample, band: band, quantize: quantize, header: header,
+           nameOk: nameOk, LIN: LIN, W: W, H: H, PIX: PIX, HDR: HDR };
+})();
+if (typeof module !== 'undefined') module.exports = LP;
+</script>
+
+<script id="lpglyphs">
+// ==LPGLYPHS== generated by tools\make_lp_digits.py --page-glyphs 30 --fonts 190,98 from the puck's own glyph
+// bitmaps (firmware\main\fonts\lp_digits_<px>.c: w x h at bpp, MSB-first, rows not padded; ox / oy / adv as LVGL
+// reads them). Do not edit by hand.
+var LPGLYPHS = {"190":{"base_line":2,"bpp":2,"glyphs":{"0":{"adv":100,"b64":"AAAAAAAAAAAAWqqqUAAAAAAAAAAAAAAAAAAAAAABv/////5QAAAAAAAAAAAAAAAAAAABv///////+QAAAAAAAAAAAAAAAAABv/////////5AAAAAAAAAAAAAAAAAb///////////0AAAAAAAAAAAAAAAC////////////+QAAAAAAAAAAAAAAf/////////////4AAAAAAAAAAAAAC//////////////+AAAAAAAAAAAAAL///////////////0AAAAAAAAAAAB////////////////9AAAAAAAAAAAH/////////////////QAAAAAAAAAAf/////////////////4AAAAAAAAAB//////////////////9AAAAAAAAAD///////////////////QAAAAAAAAL///////////////////0AAAAAAAAv///////////////////8AAAAAAAB////////////////////+AAAAAAAD/////////////////////QAAAAAAL/////////////////////wAAAAAAf/////////////////////4AAAAAA//////////////////////9AAAAAC///////////////////////AAAAAD//////////kAW//////////QAAAAL/////////0AAAb/////////wAAAAP////////+AAAAB/////////0AAAAv////////4AAAAAP////////8AAAA/////////gAAAAAD////////9AAAB////////+AAAAAAB////////+AAAC////////9AAAAAAAv////////AAAD////////4AAAAAAAP////////QAAL////////wAAAAAAAL////////gAAL////////gAAAAAAAH////////wAAP////////QAAAAAAAC////////0AAf////////AAAAAAAAB////////4AAv///////+AAAAAAAAA////////8AA////////9AAAAAAAAAv///////9AB////////8AAAAAAAAAv///////+AB////////4AAAAAAAAAf///////+AC////////0AAAAAAAAAP////////AD////////0AAAAAAAAAL////////QD////////wAAAAAAAAAL////////QH////////wAAAAAAAAAH////////gH////////gAAAAAAAAAH////////gL////////gAAAAAAAAAH////////wL////////QAAAAAAAAAD////////wP////////QAAAAAAAAAD////////0P////////AAAAAAAAAAC////////0P////////AAAAAAAAAAC////////0f////////AAAAAAAAAAC////////4f////////AAAAAAAAAAC////////4f///////+AAAAAAAAAAB////////4f///////+AAAAAAAAAAB////////4v///////+AAAAAAAAAAB////////8v///////+AAAAAAAAAAB////////8v///////+AAAAAAAAAAB////////8v///////+AAAAAAAAAAB////////8v///////+AAAAAAAAAAB////////8////////+AAAAAAAAAAB////////8////////9AAAAAAAAAAA////////9////////9AAAAAAAAAAA////////9////////9AAAAAAAAAAA////////9////////9AAAAAAAAAAA////////9////////9AAAAAAAAAAA////////9////////9AAAAAAAAAAA////////9////////9AAAAAAAAAAA////////9////////9AAAAAAAAAAA////////9////////9AAAAAAAAAAA////////9////////9AAAAAAAAAAB////////9v///////+AAAAAAAAAAB////////8v///////+AAAAAAAAAAB////////8v///////+AAAAAAAAAAB////////8v///////+AAAAAAAAAAB////////8v///////+AAAAAAAAAAB////////8v///////+AAAAAAAAAAB////////8f///////+AAAAAAAAAAB////////4f////////AAAAAAAAAAC////////4f////////AAAAAAAAAAC////////4f////////AAAAAAAAAAC////////4P////////AAAAAAAAAAC////////0P////////QAAAAAAAAAD////////0L////////QAAAAAAAAAD////////wL////////QAAAAAAAAAD////////wH////////gAAAAAAAAAH////////gH////////gAAAAAAAAAH////////gD////////wAAAAAAAAAL////////QD////////wAAAAAAAAAL////////QC////////0AAAAAAAAAP////////AC////////4AAAAAAAAAP///////+AB////////4AAAAAAAAAf///////+AA////////8AAAAAAAAAv///////9AAv///////9AAAAAAAAA////////8AAv///////+AAAAAAAAB////////8AAf////////AAAAAAAAC////////4AAP////////QAAAAAAAD////////0AAL////////gAAAAAAAH////////wAAH////////0AAAAAAAL////////gAAD////////4AAAAAAAf////////QAAC////////9AAAAAAAv////////AAAB/////////AAAAAAB////////9AAAAv////////gAAAAAH////////8AAAAf////////4AAAAAf////////4AAAAP////////+AAAAB/////////0AAAAH/////////0AAAL/////////gAAAAD/////////+QAG//////////QAAAAB///////////7//////////+AAAAAA//////////////////////9AAAAAAf/////////////////////4AAAAAAL/////////////////////wAAAAAAD/////////////////////QAAAAAAB////////////////////+AAAAAAAAv///////////////////4AAAAAAAAL///////////////////wAAAAAAAAD///////////////////QAAAAAAAAA//////////////////9AAAAAAAAAAf/////////////////0AAAAAAAAAAH/////////////////QAAAAAAAAAAA////////////////9AAAAAAAAAAAAL///////////////0AAAAAAAAAAAAC//////////////+AAAAAAAAAAAAAAf/////////////4AAAAAAAAAAAAAAC////////////+QAAAAAAAAAAAAAAAf///////////0AAAAAAAAAAAAAAAABv/////////9AAAAAAAAAAAAAAAAAAG////////+QAAAAAAAAAAAAAAAAAAAG//////+QAAAAAAAAAAAAAAAAAAAAABav/6lAAAAAAAAAAAAA=","h":126,"ox":7,"oy":-2,"w":87},"3":{"adv":100,"b64":"AAAAAAAAAABWr//6lQAAAAAAAAAAAAAAAAAAAABr///////5QAAAAAAAAAAAAAAAAAAb//////////kAAAAAAAAAAAAAAAAG////////////5AAAAAAAAAAAAAAAf/////////////9AAAAAAAAAAAAAB///////////////9AAAAAAAAAAAAH////////////////9AAAAAAAAAAAf/////////////////4AAAAAAAAAAv//////////////////0AAAAAAAAB////////////////////gAAAAAAAC////////////////////+AAAAAAAH/////////////////////4AAAAAAL//////////////////////gAAAAAL//////////////////////+AAAAAf///////////////////////0AAAAf////////////////////////AAAAC////////////////////////4AAAAL////////////////////////QAAAA////////////////////////8AAAAH////////////////////////QAAAAf///////////////////////4AAAAC////////////////////////QAAAAL///////+UABb///////////4AAAAA///////kAAAAG///////////AAAAAH/////9AAAAAAH//////////wAAAAAf////4AAAAAAAL/////////9AAAAAB////kAAAAAAAA//////////gAAAAAL///QAAAAAAAAD/////////4AAAAAAv//QAAAAAAAAAv/////////AAAAAAD/+AAAAAAAAAAD/////////wAAAAAAf9AAAAAAAAAAAv////////8AAAAAAB9AAAAAAAAAAAH/////////AAAAAAAJAAAAAAAAAAAB/////////wAAAAAAAAAAAAAAAAAAAP////////9AAAAAAAAAAAAAAAAAAAD/////////AAAAAAAAAAAAAAAAAAAA/////////wAAAAAAAAAAAAAAAAAAAP////////8AAAAAAAAAAAAAAAAAAAD/////////AAAAAAAAAAAAAAAAAAAB/////////gAAAAAAAAAAAAAAAAAAAf////////4AAAAAAAAAAAAAAAAAAAL////////9AAAAAAAAAAAAAAAAAAAD/////////AAAAAAAAAAAAAAAAAAAC/////////gAAAAAAAAAAAAAAAAAAB/////////0AAAAAAAAAAAAAAAAAAA/////////8AAAAAAAAAAAAAAAAAAAv////////+AAAAAAAAAAAAAAAAAAAv/////////AAAAAAAAAAAAAAAAAAB//////////QAAAAAAAAAAAAAAAAAC//////////gAAAAAAAAAAAAAAAAAb//////////wAAAAAAAAAAAAAAAAW///////////0AAAAAAAAAAAAABVq////////////0AAAAAAAAAAAAf///////////////0AAAAAAAAAAAAH///////////////0AAAAAAAAAAAAB///////////////0AAAAAAAAAAAAAf//////////////gAAAAAAAAAAAAAH//////////////gAAAAAAAAAAAAAB/////////////+QAAAAAAAAAAAAAAf////////////9AAAAAAAAAAAAAAAH////////////0AAAAAAAAAAAAAAAB////////////QAAAAAAAAAAAAAAAAf///////////5AAAAAAAAAAAAAAAAH////////////9AAAAAAAAAAAAAAAB/////////////+QAAAAAAAAAAAAAAf/////////////+AAAAAAAAAAAAAAH//////////////+AAAAAAAAAAAAAB///////////////9AAAAAAAAAAAAAf///////////////4AAAAAAAAAAAAH////////////////gAAAAAAAAAAAB/////////////////AAAAAAAAAAAAf////////////////8AAAAAAAAAAAH/////////////////wAAAAAAAAAAAAAAVq/////////////AAAAAAAAAAAAAAAABb///////////4AAAAAAAAAAAAAAAAAG///////////QAAAAAAAAAAAAAAAAABv/////////8AAAAAAAAAAAAAAAAAAB//////////gAAAAAAAAAAAAAAAAAAC/////////9AAAAAAAAAAAAAAAAAAAL/////////gAAAAAAAAAAAAAAAAAAA/////////8AAAAAAAAAAAAAAAAAAAH/////////QAAAAAAAAAAAAAAAAAAAv////////4AAAAAAAAAAAAAAAAAAAH/////////AAAAAAAAAAAAAAAAAAAAv////////0AAAAAAAAAAAAAAAAAAAL////////9AAAAAAAAAAAAAAAAAAAB/////////gAAAAAAAAAAAAAAAAAAAP////////4AAAAAAAAAAAAAAAAAAAD/////////AAAAAAAAAAAAAAAAAAAA/////////wAAAAAAAAAAAAAAAAAAAP////////8AAAAAAAAAAAAAAAAAAAD/////////AAAAFAAAAAAAAAAAAAAA/////////wAAAD4AAAAAAAAAAAAAAf////////8AAAC/gAAAAAAAAAAAAAL/////////AAAB/+AAAAAAAAAAAAAD/////////gAAA//9AAAAAAAAAAAAB/////////4AAAv//4AAAAAAAAAAAA/////////+AAAv///0AAAAAAAAAAA//////////QAAf////gAAAAAAAAAAv/////////0AAP/////gAAAAAAAAB//////////8AAL//////gAAAAAAAG//////////+AAH///////kAAAAAAb///////////QAH////////6UAAAW////////////wAD///////////q//////////////4AC//////////////////////////8AB//////////////////////////+AA///////////////////////////AAv//////////////////////////gAv//////////////////////////gAH//////////////////////////0AAf/////////////////////////0AAB/////////////////////////0AAAH////////////////////////4AAAAP///////////////////////4AAAAAv//////////////////////0AAAAAC//////////////////////0AAAAAAH/////////////////////0AAAAAAAL////////////////////gAAAAAAAAb///////////////////QAAAAAAAAAb/////////////////+AAAAAAAAAAAf////////////////0AAAAAAAAAAAAb///////////////QAAAAAAAAAAAAAb/////////////5AAAAAAAAAAAAAAAG///////////+QAAAAAAAAAAAAAAAAAa////////+QAAAAAAAAAAAAAAAAAAAAWq///6lQAAAAAAAAAAA","h":126,"ox":4,"oy":-2,"w":88}},"line_height":126},"98":{"base_line":1,"bpp":4,"glyphs":{"0":{"adv":52,"b64":"AAAAAAAAAAAVi97/7ahAAAAAAAAAAAAAAAAAAAAASv////////6CAAAAAAAAAAAAAAAAADv///////////+RAAAAAAAAAAAAAAAI//////////////5QAAAAAAAAAAAAAb////////////////gAAAAAAAAAAAAc/////////////////5AAAAAAAAAAAc//////////////////+QAAAAAAAAAL////////////////////cAAAAAAAAH/////////////////////0AAAAAAAD//////////////////////0QAAAAAAz//////////////////////4AAAAAAX/////////+2RHz/////////4QAAAADP////////1AAAAF7////////5AAAABP////////0gAAAAA+////////4QAAAK////////9AAAAAAAf////////2AAAB////////+wAAAAAAAN////////wAAAX////////0AAAAAAAAf////////xAACf///////+AAAAAAAAAv////////YAAN////////kAAAAAAAAAz///////+gAC////////9QAAAAAAAACP///////9AAX////////yAAAAAAAAAF////////8QCP///////+AAAAAAAAAAP////////0AK////////wAAAAAAAAAAf////////YAz///////+gAAAAAAAAAA7///////+ADv///////4AAAAAAAAAADP///////7Af////////cAAAAAAAAAAL////////wC////////9gAAAAAAAAAAr////////QP////////1AAAAAAAAAACf///////+BP////////UAAAAAAAAAAJ////////8F////////9AAAAAAAAAAAj////////xX////////0AAAAAAAAAACP////////Ff////////QAAAAAAAAAAI////////8m////////9AAAAAAAAAAAj////////yX////////0AAAAAAAAAACP////////Ff////////QAAAAAAAAAAI////////8U////////9QAAAAAAAAAAj////////xT////////1AAAAAAAAAACf////////A/////////YAAAAAAAAAAK////////4B////////9wAAAAAAAAAAv////////QD////////4AAAAAAAAAADP///////7AN////////kAAAAAAAAAAN////////oAv///////+wAAAAAAAAAA////////9wCf///////9AAAAAAAAAAH////////1AH////////8QAAAAAAAABP////////MAT////////zAAAAAAAAAH////////4AAf////////cAAAAAAAAAr////////AAAz///////+wAAAAAAAADv///////4AACP////////EAAAAAAAA/////////QAAD////////9gAAAAAAAJ////////4AAADf///////9AAAAAAAB7///////+gAAAI////////9gAAAAAAn////////0AAAAL////////+MAAAAAX////////9AAAAAK/////////lAAAAf/////////YAAAAAL//////////GRH3/////////0AAAAAAJ//////////////////////9QAAAAAAHv////////////////////+wAAAAAAAF/////////////////////iAAAAAAAACP///////////////////0AAAAAAAAAAv//////////////////3AAAAAAAAAAAL/////////////////3AAAAAAAAAAAACv///////////////2AAAAAAAAAAAAAAb//////////////UAAAAAAAAAAAAAAACr///////////+BAAAAAAAAAAAAAAAAADrv///////+ggAAAAAAAAAAAAAAAAAAABSL3v/tpzAAAAAAAAAAAA==","h":65,"ox":3,"oy":-1,"w":46},"3":{"adv":52,"b64":"AAAAAAAAABWKzu/+3KdBAAAAAAAAAAAAAAAAABbP//////////xxAAAAAAAAAAAAAAKf//////////////kgAAAAAAAAAAAZ/////////////////4AAAAAAAAAAbv//////////////////0wAAAAAAAr/////////////////////kAAAAAATv/////////////////////+MAAAAH////////////////////////4QAAAK////////////////////////+wAAABz////////////////////////0AAAALv///////////////////////7AAAABP///////7hlZ67///////////IAAAAG/////+cQAAAAF///////////YAAAAAn///+RAAAAAAAE//////////kAAAAAC//+QAAAAAAAAAf/////////wAAAAAAd/CAAAAAAAAAAHv////////4AAAAAADkAAAAAAAAAAAC/////////4AAAAAAAAAAAAAAAAAAACf////////4AAAAAAAAAAAAAAAAAAACP////////0AAAAAAAAAAAAAAAAAAACv////////wAAAAAAAAAAAAAAAAAAADf////////kAAAAAAAAAAAAAAAAAAAT/////////UAAAAAAAAAAAAAAAAAAAz////////+EAAAAAAAAAAAAAAAAAAK/////////4AAAAAAAAAAAAAAAAAAK//////////RAAAAAAAAAAAAAAAABJ7/////////9AAAAAAAAAAAAURWeb7///////////YAAAAAAAAAAAA////////////////3AAAAAAAAAAAAA///////////////5AAAAAAAAAAAAAA//////////////6EAAAAAAAAAAAAAA/////////////tAAAAAAAAAAAAAAAA////////////8IAAAAAAAAAAAAAAAA/////////////+1AAAAAAAAAAAAAAA///////////////xAAAAAAAAAAAAAA////////////////5EAAAAAAAAAAAA/////////////////wQAAAAAAAAAAA//////////////////SAAAAAAAAAAAAESNGiu///////////8EAAAAAAAAAAAAAAAAAOO//////////kAAAAAAAAAAAAAAAAAABn/////////8wAAAAAAAAAAAAAAAAAAB/////////+gAAAAAAAAAAAAAAAAAAAK/////////yAAAAAAAAAAAAAAAAAAAC/////////1AAAAAAAAAAAAAAAAAAAAz////////5AAAAAAAAAAAAAAAAAAAAn////////7AAAAAAAAAAAAAAAAAAAAf////////9AAAAAAAAAAAAAAAAAAAAj////////+AAAAhgAAAAAAAAAAAAAAr////////9AAAE/5AAAAAAAAAAAAAA7////////8AAAe//sgAAAAAAAAAAAH/////////7AAC////nAAAAAAAAAABP/////////4AAf/////xAAAAAAAAAf//////////0AD///////9gwAAAAON///////////hAd//////////3Lzf////////////+QCv//////////////////////////8gb///////////////////////////gAf//////////////////////////8AACP/////////////////////////iAAAH////////////////////////4wAAAATv/////////////////////9IAAAAAAa////////////////////+hAAAAAAAATP/////////////////9QAAAAAAAAAAFz///////////////xQAAAAAAAAAAAAAoz///////////2DAAAAAAAAAAAAAAAAAVeb3u/+3KhRAAAAAAAAAAA=","h":65,"ox":2,"oy":-1,"w":45}},"line_height":65}};
+if (typeof module !== 'undefined') module.exports = LPGLYPHS;
+</script>
+
+<script id="lppreview">
+// ==LPPREVIEW== Phase 4.4 (docs\PHASE4_4-PLAN.md item 7): the preview drawn as the puck draws it. Pure functions, no
+// DOM; tools\test_web_page_4_4.py runs this block under Node. The number "30" in the puck's own font bitmaps
+// (LPGLYPHS: lp_digits_190 for 1P, lp_digits_98 for 2P, placed as LVGL 8.4's label and lv_draw_sw_letter place
+// them: counter_layout.c's pen x and baseline), its colour white or ink by WCAG contrast with the header's band
+// colour (counter_layout.c cl_digit_colour / cl_contrast), each glyph pixel blended over the RGB565 image as LVGL
+// mixes it (the 2 / 4 bpp level -> opacity, then lv_color_mix with LV_COLOR_MIX_ROUND_OFS 128, per RGB565 channel).
+// 2P: each half shows the image's middle 120 columns (x 60..179; ui_counter.c, two players on their own images),
+// with the 2 px seam at x 119..120 in void.
+var LPP = (function () {
+  'use strict';
+  var WHITE = 0xFFFFFF, INK = 0x070A14, VOID = 0x05070D;
+  var OPA = { 2: [0, 85, 170, 255], 4: [0, 17, 34, 51, 68, 85, 102, 119, 136, 153, 170, 187, 204, 221, 238, 255] };
+  // UX-SPEC 5.2 (counter_layout.c s_geom): class "dd" (two digits) in 1P, 2P left and 2P right
+  var GEOM = { p1: { font: '190', pen: 20, base: 181 }, p2l: { font: '98', pen: 10, base: 152 },
+               p2r: { font: '98', pen: 127, base: 152 } };
+  var G = typeof LPGLYPHS !== 'undefined' ? LPGLYPHS : {};   // the ==LPGLYPHS== block (before this one)
+  function lin(c8) { var v = c8 / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+  function lum(rgb) { return 0.2126 * lin(rgb >> 16 & 255) + 0.7152 * lin(rgb >> 8 & 255) + 0.0722 * lin(rgb & 255); }
+  function contrast(a, b) { var x = lum(a), y = lum(b); return ((x > y ? x : y) + 0.05) / ((x > y ? y : x) + 0.05); }
+  function digitColour(bg) { return contrast(WHITE, bg) >= contrast(INK, bg) ? WHITE : INK; }
+  function to565(rgb) { return ((rgb >> 16 & 255) >> 3) << 11 | ((rgb >> 8 & 255) >> 2) << 5 | (rgb & 255) >> 3; }   // lv_color_hex
+  function udiv255(x) { return (x * 0x8081) >>> 23; }   // LV_UDIV255
+  function mix(fg, bg, m) {   // lv_color_mix(fg, bg, m), RGB565 values
+    var r = udiv255((fg >> 11) * m + (bg >> 11) * (255 - m) + 128);
+    var g = udiv255((fg >> 5 & 63) * m + (bg >> 5 & 63) * (255 - m) + 128);
+    var b = udiv255((fg & 31) * m + (bg & 31) * (255 - m) + 128);
+    return r << 11 | g << 5 | b;
+  }
+  function bin(s) {
+    if (typeof atob === 'function') { var a = atob(s), u = new Uint8Array(a.length); for (var i = 0; i < a.length; i++) u[i] = a.charCodeAt(i); return u; }
+    return new Uint8Array(Buffer.from(s, 'base64'));
+  }
+  // txt in font f with its pen at (pen, baseline), colour c565, into px (and its coverage into cov), x clipped to x0..x1
+  function text(px, cov, txt, f, pen, base, c565, x0, x1) {
+    var F = G[f];
+    if (!F) return false;
+    var table = OPA[F.bpp], mask = (1 << F.bpp) - 1;
+    for (var k = 0; k < txt.length; k++) {
+      var g = F.glyphs[txt[k]];
+      if (!g) return false;
+      var bits = g.bits || (g.bits = bin(g.b64));
+      var gx = pen + g.ox, gy = base - g.h - g.oy;
+      for (var y = 0; y < g.h; y++) {
+        for (var x = 0; x < g.w; x++) {
+          var o = (y * g.w + x) * F.bpp, v = bits[o >> 3] >> (8 - F.bpp - (o & 7)) & mask;
+          var sx = gx + x, sy = gy + y;
+          if (!v || sx < x0 || sx > x1 || sy < 0 || sy > 239) continue;
+          var m = table[v], i = sy * 240 + sx;
+          px[i] = m === 255 ? c565 : mix(c565, px[i], m);
+          cov[i] = Math.max(cov[i], m);
+        }
+      }
+      pen += g.adv;
+    }
+    return true;
+  }
+  // pix: the slot's 115,200 pixel bytes (RGB565 big-endian). Returns { px: RGB565 per pixel, cov: the glyphs'
+  // opacity per pixel (255 solid, 1..254 an edge, 0 none), digit: the digits' colour, ok: the glyph data was there }.
+  function render(pix, bandRgb, players, life) {
+    var px = new Uint16Array(57600), cov = new Uint8Array(57600), digit = digitColour(bandRgb), c = to565(digit);
+    var s = String(life === undefined ? 30 : life), ok;
+    for (var y = 0; y < 240; y++) {
+      for (var x = 0; x < 240; x++) {
+        var sx = players === 2 ? (x < 120 ? x + 60 : x - 60) : x, j = (y * 240 + sx) * 2;
+        px[y * 240 + x] = pix[j] << 8 | pix[j + 1];
+      }
+    }
+    if (players === 2) {
+      ok = text(px, cov, s, GEOM.p2l.font, GEOM.p2l.pen, GEOM.p2l.base, c, 0, 119) &&
+           text(px, cov, s, GEOM.p2r.font, GEOM.p2r.pen, GEOM.p2r.base, c, 120, 239);
+      for (y = 0; y < 240; y++) { px[y * 240 + 119] = px[y * 240 + 120] = to565(VOID); cov[y * 240 + 119] = cov[y * 240 + 120] = 0; }
+    } else {
+      ok = text(px, cov, s, GEOM.p1.font, GEOM.p1.pen, GEOM.p1.base, c, 0, 239);
+    }
+    return { px: px, cov: cov, digit: digit, ok: ok };
+  }
+  return { render: render, digitColour: digitColour, contrast: contrast, mix: mix, GEOM: GEOM };
+})();
+if (typeof module !== 'undefined') module.exports = LPP;
+</script>
+
+<script>
+'use strict';
+var src = null, sw = 0, sh = 0, last = null, online = false, nameEdited = false;
+var $ = function (id) { return document.getElementById(id); };
+function say(t, cls) { var m = $('msg'); m.textContent = t; m.className = cls || ''; }
+function opts() {
+  return { zoom: $('zoom').value / 100, panx: $('panx').value / 100, pany: $('pany').value / 100,
+           band: $('band').value, dither: $('dither').checked, name: $('name').value };
+}
+function rgb565ToRgba(p, n) {
+  var d = new Uint8ClampedArray(n * 4);
+  for (var i = 0; i < n; i++) {
+    var v = p[2 * i] << 8 | p[2 * i + 1], r = v >> 11, g = v >> 5 & 63, b = v & 31;
+    d[4 * i] = (r * 255 + 15) / 31 | 0; d[4 * i + 1] = (g * 255 + 31) / 63 | 0; d[4 * i + 2] = (b * 255 + 15) / 31 | 0; d[4 * i + 3] = 255;
+  }
+  return d;
+}
+function frame(c) {   // the glass's edge
+  c.strokeStyle = '#1B2A44'; c.lineWidth = 2; c.beginPath(); c.arc(120, 120, 118, 0, 2 * Math.PI); c.stroke();
+}
+function placeholder() {
+  var c = $('preview').getContext('2d');
+  c.fillStyle = '#000'; c.fillRect(0, 0, 240, 240);
+  frame(c);
+  c.fillStyle = '#7E9BB5'; c.font = '15px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText("Tap 'Choose image'", 120, 110); c.fillText('to start', 120, 132);
+}
+function setUpload() {   // Upload needs an image and the puck
+  var why = !last ? 'Choose an image first' : !online ? 'Preview only: join the puck\u2019s Wi-Fi to upload' : '';
+  $('up').disabled = !!why; $('why').textContent = why;
+}
+function render() {
+  if (!src) { placeholder(); setUpload(); return; }
+  try { last = LP.convert(src, sw, sh, opts()); } catch (e) { last = null; say(e.message, 'err'); setUpload(); return; }
+  var c = $('preview').getContext('2d');
+  // Phase 4.4: the number "30" as the puck draws it (LPP above: its font bitmaps, its colour rule; preview only, not
+  // part of the image), in 1P or 2P
+  var p = LPP.render(last.pixels, last.band_rgb, +$('players').value), be = new Uint8Array(115200);
+  for (var i = 0; i < 57600; i++) { be[2 * i] = p.px[i] >> 8; be[2 * i + 1] = p.px[i] & 255; }
+  c.putImageData(new ImageData(rgb565ToRgba(be, 57600), 240, 240), 0, 0);
+  frame(c);
+  $('cap').textContent = 'This is how it will look on the puck';
+  $('cap2').hidden = false;
+  setUpload();
+  say('');
+}
+// Decode a file to RGBA (at most 1024 px on the long side): createImageBitmap where it works, else an <img>.
+function decode(f) {
+  function fromSource(img, w, h) {
+    var k = Math.min(1, 1024 / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+    var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+    var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, cw, ch);
+    return { data: cx.getImageData(0, 0, cw, ch).data, w: cw, h: ch };
+  }
+  function viaImg() {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(f), im = new Image();
+      im.onload = function () { try { res(fromSource(im, im.naturalWidth, im.naturalHeight)); } catch (e) { rej(e); } URL.revokeObjectURL(u); };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('not an image this browser can read')); };
+      im.src = u;
+    });
+  }
+  if (typeof createImageBitmap !== 'function') return viaImg();
+  return createImageBitmap(f, { imageOrientation: 'from-image' })
+    .then(function (bmp) { return fromSource(bmp, bmp.width, bmp.height); }, viaImg);
+}
+// Phase 4.2: two ways to pick (the photo picker, and a plain file input with no filter: a different picker on
+// Android), a line that says what happened, and the way out of a phone's sign-in window (a limited browser).
+function picking() { say('Opening your photos... If nothing opens, try the second button.'); }
+function cancelled() { say('No image chosen.'); }
+// Phase 4.3: in a sign-in window (it cannot open photos), the big "Continue in Chrome" button. It tells the puck
+// (POST /api/continue) to answer the phone's connectivity checks with success; then the page reloads, the sign-in
+// window checks again, sees the network working and closes, and the phone keeps the puck's Wi-Fi for Chrome.
+// Phase 4.4: Android's own way out comes first (the window closes by itself only once the network validates).
+(function () {
+  var ua = navigator.userAgent, s = $('sheet'), app = '', steps = [], fb = '';
+  if (/; wv\)/.test(ua)) {   // an Android WebView: the "Sign in to network" window
+    app = 'Chrome';
+    steps = ['Tap \u22EE (top right), then \u201CUse this network as is\u201D.', 'Open Chrome and go to 192.168.4.1'];
+    fb = 'Or tap the button above: this window then closes, the phone stays on the puck\u2019s Wi-Fi, and you open Chrome at 192.168.4.1';
+  } else if (/iPhone|iPad|iPod/.test(ua) && !/Safari\//.test(ua)) {   // iOS's captive sheet (not Safari)
+    app = 'Safari';
+    steps = ['Tap the button below.', 'Tap Done (top right).', 'Open Safari and go to 192.168.4.1'];
+    fb = 'If there is no Done: tap Cancel, then \u201CUse Without Internet\u201D, then open Safari and go to 192.168.4.1';
+  }
+  if (!app) return;
+  var head = document.createElement('div'), ol = document.createElement('ol'), b = document.createElement('button');
+  var st = document.createElement('div'), f = document.createElement('div');
+  head.textContent = 'This sign-in window cannot open your photos. To choose one:';
+  steps.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+  b.id = 'cont'; b.type = 'button'; b.textContent = 'Continue in ' + app + ' to choose a photo';
+  st.id = 'contmsg';
+  f.className = 'fb'; f.textContent = fb;
+  [head, ol, b, st, f].forEach(function (e) { s.appendChild(e); });
+  s.hidden = false;
+  if (/[?&]continue=1/.test(location.search)) st.textContent = 'Done. Now open ' + app + ' and go to 192.168.4.1';
+  b.onclick = function () {
+    b.disabled = true;
+    st.textContent = 'Telling the puck...';
+    api('POST', '/api/continue').then(function () {
+      st.textContent = 'Done. Now open ' + app + ' and go to 192.168.4.1';
+      setTimeout(function () { location.replace('/?continue=1'); }, 1500);
+    }).catch(function (e) {
+      b.disabled = false;
+      st.textContent = 'The puck did not answer (' + e.message + '). Try again.';
+    });
+  };
+})();
+['file', 'file2'].forEach(function (id) {
+  $(id).addEventListener('click', picking);
+  $(id).addEventListener('cancel', cancelled);
+});
+$('file').onchange = $('file2').onchange = function () {
+  var f = this.files[0];
+  if (!f) { cancelled(); return; }
+  say('Reading ' + f.name + '...');
+  $('cap').textContent = 'Reading the image...';
+  decode(f).then(function (r) {
+    src = r.data; sw = r.w; sh = r.h;
+    $('zoom').value = 100; $('panx').value = 0; $('pany').value = 0;
+    if (!nameEdited) $('name').value = f.name.replace(/\.[^.]*$/, '').replace(/[^\x20-\x7E]|["\\<>&]/g, '').slice(0, 23);
+    render();
+  }).catch(function (e) { src = null; last = null; render(); say('That file could not be read as an image (' + e.message + ').', 'err'); });
+};
+$('name').addEventListener('input', function () { nameEdited = true; });
+['zoom', 'panx', 'pany', 'band', 'dither', 'name', 'players'].forEach(function (id) { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
+(function () {   // drag on the preview to pan
+  var p = $('preview'), d = null;
+  p.onpointerdown = function (e) { if (!src) return; d = { x: e.clientX, y: e.clientY, px: +$('panx').value, py: +$('pany').value }; p.setPointerCapture(e.pointerId); };
+  p.onpointermove = function (e) {
+    if (!d) return;
+    $('panx').value = Math.max(-100, Math.min(100, d.px - (e.clientX - d.x)));
+    $('pany').value = Math.max(-100, Math.min(100, d.py - (e.clientY - d.y)));
+    render();
+  };
+  p.onpointerup = p.onpointercancel = function () { d = null; };
+})();
+// Phase 4.4: an error carries the HTTP status (0: no answer at all, the link or the route is gone) and a 503's
+// Retry-After (s). No answer after the page has loaded shows the help box (not an HTTP error: the puck answered).
+function api(method, url, body, onprog, timeout) {
+  return new Promise(function (res, rej) {
+    var x = new XMLHttpRequest();
+    function fail(msg, status) {
+      var e = new Error(msg); e.status = status;
+      e.retryAfter = status === 503 ? (parseInt(x.getResponseHeader('Retry-After'), 10) || 1) : 0;
+      if (status === 0) help();
+      rej(e);
+    }
+    try { x.open(method, url); } catch (e) { rej(e); return; }
+    x.responseType = url.indexOf('/api/thumb') === 0 ? 'arraybuffer' : 'text';
+    x.timeout = timeout || 120000;
+    if (onprog) x.upload.onprogress = function (e) { if (e.lengthComputable) onprog(e.loaded / e.total); };
+    x.onload = function () {
+      if (x.responseType === 'arraybuffer') { return x.status === 200 ? res(new Uint8Array(x.response)) : fail('HTTP ' + x.status, x.status); }
+      var j = null; try { j = JSON.parse(x.responseText); } catch (e) { /* not JSON */ }
+      if (x.status === 200 && j !== null) res(j); else fail(j && j.error ? j.error : 'HTTP ' + x.status, x.status || -1);
+    };
+    x.onerror = x.ontimeout = function () { fail('no answer from the puck', 0); };
+    try { x.send(body || null); } catch (e) { rej(e); }
+  });
+}
+// Phase 4.4: one request with retries. Only no answer (status 0) and 503 (after its Retry-After) are tried again,
+// `n` more times, `wait` ms apart; a 4xx (404 included) or another 5xx is final.
+function retrying(fn, n, wait) {
+  return fn().catch(function (e) {
+    if (n <= 0 || !(e.status === 0 || e.status === 503)) throw e;
+    return new Promise(function (r) { setTimeout(r, e.status === 503 ? e.retryAfter * 1000 : wait); })
+      .then(function () { return retrying(fn, n - 1, wait); });
+  });
+}
+// Phase 4.4 (docs\PHASE4_4-PLAN.md items 1 and 6): what to do when the puck stops answering. A phone in the open
+// portal ("portal":"open" in /api/info) probably went back to its mobile data; in the captive portal (or with no
+// "portal" field: an older puck) the sign-in window's own way out; a computer: the PC route.
+var portal = 'captive';
+var desktop = !/Android|iPhone|iPad|iPod|Mobile/.test(navigator.userAgent);
+function help() {
+  if (!online && location.protocol === 'file:') return;
+  var h = $('help'), t;
+  if (desktop) {
+    t = ['Join Darkside-XXXX (the name on the puck\u2019s screen) with the password on the puck. Windows may say \u201CNo internet\u201D: that\u2019s fine. A browser may open the puck\u2019s page by itself; if not, open http://192.168.4.1 in Chrome, Edge or Safari.',
+         'If it won\u2019t load: disconnect your VPN, or allow local network access in it.',
+         'On a Mac with Chrome, Edge or Firefox: System Settings > Privacy & Security > Local Network > allow the browser.',
+         'If the link keeps dropping: put the laptop close to the puck, and pause Bluetooth headphones during the upload.',
+         'When done, tap DONE on the puck.'];
+  } else if (portal === 'open') {
+    t = ['Your phone may have switched to mobile data. If it says \u201Climited connectivity\u201D, tap it and choose Yes.',
+         'If you pressed No or closed that box, join Darkside again in Wi-Fi settings.',
+         'If Private DNS is set to a provider, or nothing helps, turn mobile data off for a minute.'];
+  } else {
+    t = ['In the sign-in window tap \u22EE, then \u201CUse this network as is\u201D; then open Chrome at 192.168.4.1.',
+         'Or turn mobile data off.'];
+  }
+  h.textContent = '';
+  t.forEach(function (s) { var p = document.createElement('p'); p.textContent = s; h.appendChild(p); });
+  h.hidden = false;
+}
+// Phase 4.4 (item 6): an upload whose link dropped (no answer) is sent again, whole, up to 3 tries in all. Before
+// each new try the page waits for the puck: one GET /api/info at a time (1.5 s each, at most 60 s), so it never
+// opens a crowd of sockets. Inside this loop a 409 "busy" (the dropped upload's handler can hold the puck for up to
+// 15 s) also waits and tries again; 400 and 500 are final.
+function waitForPuck(limit) {
+  var t0 = Date.now();
+  return new Promise(function (res, rej) {
+    (function poll() {
+      api('GET', '/api/info', null, null, 1500).then(res, function () {
+        if (Date.now() - t0 >= limit) rej(new Error('no answer from the puck for ' + Math.round(limit / 1000) + ' s'));
+        else setTimeout(poll, 500);
+      });
+    })();
+  });
+}
+function upload(slot, body, onprog) {
+  var tries = 0, MAX = 3;
+  function attempt() {
+    tries++;
+    return api('PUT', '/api/slot?slot=' + slot, body, onprog).catch(function (e) {
+      if (tries >= MAX || !(e.status === 0 || (tries > 1 && e.status === 409))) throw e;
+      say('Link dropped, retrying (' + (tries + 1) + '/' + MAX + ')...');
+      return waitForPuck(60000).then(attempt);
+    });
+  }
+  return attempt();
+}
+function slotOptions(slots) {   // the slot list; without the puck, plain 1..18 so the flow can be followed
+  var sel = $('slot'), keep = sel.value;
+  sel.innerHTML = '';
+  for (var i = 1; i <= 18; i++) {
+    var s = slots ? slots[i - 1] : null, o = document.createElement('option');
+    o.value = i;
+    o.textContent = i + ': ' + (!s ? 'slot ' + i : s.state === 'valid' ? (s.name || 'IMAGE ' + i) : s.state);
+    sel.appendChild(o);
+  }
+  if (keep) sel.value = keep;
+  else if (slots) { var empty = slots.filter(function (s) { return s.state !== 'valid'; })[0]; sel.value = empty ? empty.slot : 1; }
+  else sel.value = 1;
+}
+function offline() {
+  online = false;
+  $('banner').hidden = false;
+  slotOptions(null);
+  $('slots').innerHTML = '<div class="slot n">Not connected: the puck\u2019s slots show here when you open this page from the puck (http://192.168.4.1/).</div>';
+  setUpload();
+}
+// Phase 4.4 (item 4): one thumbnail, tried once more after 1 s (a 503 after its Retry-After, a 404 not at all);
+// then a "tap to retry" tile. Never rejects, so the thumbnails can run one after another.
+function thumb(s, d, cv, t) {
+  return retrying(function () { return api('GET', '/api/thumb?slot=' + s.slot); }, 1, 1000).then(function (p) {
+    cv.getContext('2d').putImageData(new ImageData(rgb565ToRgba(p, 3600), 60, 60), 0, 0);
+    d.classList.remove('retry');
+    t.textContent = s.slot + ': ' + (s.name || 'IMAGE ' + s.slot); t.className = '';
+    cv.onclick = null;
+  }, function (e) {
+    if (e.status === 404) return;
+    d.classList.add('retry');
+    t.textContent = s.slot + ': tap to retry'; t.className = 'n';
+    cv.onclick = function () { cv.onclick = null; thumbs = thumbs.then(function () { return thumb(s, d, cv, t); }); };
+  });
+}
+var thumbs = Promise.resolve();   // the thumbnail chain: one /api/thumb at a time
+function list() {
+  if (location.protocol === 'file:') { offline(); return Promise.resolve(); }
+  api('GET', '/api/info').then(function (i) { portal = i && i.portal === 'open' ? 'open' : 'captive'; }, function () {});
+  return retrying(function () { return api('GET', '/api/slots'); }, 2, 1000).then(function (slots) {
+    if (!Array.isArray(slots)) throw new Error('not the puck');
+    online = true;
+    $('banner').hidden = true;
+    slotOptions(slots);
+    var g = $('slots');
+    g.innerHTML = '';
+    slots.forEach(function (s) {
+      var d = document.createElement('div'); d.className = 'slot';
+      var cv = document.createElement('canvas'); cv.width = 60; cv.height = 60; d.appendChild(cv);
+      var t = document.createElement('div'); t.textContent = s.slot + ': ' + (s.state === 'valid' ? (s.name || 'IMAGE ' + s.slot) : s.state);
+      if (s.state !== 'valid') t.className = 'n';
+      d.appendChild(t);
+      if (s.state === 'valid') {
+        thumbs = thumbs.then(function () { return thumb(s, d, cv, t); });
+        var rn = document.createElement('button'); rn.textContent = 'Rename';
+        rn.onclick = function () {
+          var n = prompt('New name for slot ' + s.slot, s.name || '');
+          if (n === null) return;
+          if (!LP.nameOk(n)) { say('Name: up to 23 letters, without " \\ < > &', 'err'); return; }
+          api('POST', '/api/rename?slot=' + s.slot, n).then(list).catch(function (e) { say(e.message, 'err'); });
+        };
+        var dl = document.createElement('button'); dl.textContent = 'Delete';
+        dl.onclick = function () {
+          if (!confirm('Delete the image in slot ' + s.slot + '?')) return;
+          api('POST', '/api/delete?slot=' + s.slot).then(list).catch(function (e) { say(e.message, 'err'); });
+        };
+        d.appendChild(rn); d.appendChild(dl);
+      }
+      g.appendChild(d);
+    });
+    setUpload();
+  }).catch(function () { offline(); });
+}
+$('up').onclick = function () {
+  if (!last || !online) return;
+  var slot = $('slot').value, b = $('up'), pr = $('prog');
+  b.disabled = true; pr.hidden = false; pr.value = 0;
+  say('Uploading to slot ' + slot + '...');
+  upload(slot, last.body, function (f) { pr.value = Math.round(f * 100); })
+    .then(function () {
+      say('Saved in slot ' + slot + '. Pick it in Menu > Colours on the puck. ' + (desktop ? 'When done, tap DONE on the puck.' :
+          'Tap DONE on the puck to give your phone its internet back.'), 'ok');
+      return list();
+    })
+    .catch(function (e) { say('Upload failed: ' + e.message, 'err'); })
+    .then(function () { pr.hidden = true; setUpload(); });
+};
+slotOptions(null);
+render();
+list();
+</script>
+</body>
+</html>

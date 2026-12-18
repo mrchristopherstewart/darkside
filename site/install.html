@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <!-- Fonts are self-hosted by css/site.css (fonts/). Everything loads from this site only. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+    <meta name="description" content="Install DARKSIDE on a Life Puck from your browser, with a full backup first, and restore that backup later.">
+    <title>
+      Install — DARKSIDE
+    </title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="css/site.css">
+    <link rel="stylesheet" href="css/install.css">
+  </head>
+  <body>
+    <nav>
+      <a class="brand" href="index.html">
+        DARKSIDE
+      </a>
+      <div class="navlinks">
+        <a href="guide.html">
+          Guide
+        </a>
+        <a href="update.html">
+          Update
+        </a>
+        <a href="https://github.com/mrchristopherstewart/darkside">
+          GitHub
+        </a>
+      </div>
+    </nav>
+    <main class="guide install">
+      <header>
+        <p class="eyebrow">
+          Browser installer
+        </p>
+        <h1 class="install-title">
+          Install DARKSIDE
+        </h1>
+        <p class="pitch">
+          Put DARKSIDE on your Life Puck from this page. It saves a full backup of the puck first, and the same page can put that backup back.
+        </p>
+      </header>
+
+      <p class="notice warning" id="untested">
+        <strong>Tried on a real puck.</strong>
+        Install and restore from this page have been run on a real puck in Chrome on Windows; Edge has not yet been tried on a real puck. The steps for a puck whose screen stays dark after a failed or interrupted write (Screen still dark?) have not yet been tried on a real puck. If anything goes differently from what this page says, stop, copy the log and send a report.
+      </p>
+
+      <div id="gate" class="notice warning gate" role="alert" hidden>
+        <strong>
+          This browser can't be used.
+        </strong>
+        <span id="gate-text"></span>
+      </div>
+
+      <section class="panel" id="setup">
+        <h2>
+          Before you start
+        </h2>
+        <p>
+          You need a USB-C cable that carries data (some only charge), a charged puck, about ten minutes, and a place to keep a 4 MB backup file.
+        </p>
+        <h3>
+          What will happen
+        </h3>
+        <ol class="install-steps" id="steps">
+          <li data-step="connect">
+            <strong>Choose the puck.</strong>
+            Plug it in, turn it on, press Start and pick it from the list.
+          </li>
+          <li data-step="hold">
+            <strong>Press and hold the power button.</strong>
+            Keep holding it. The screen may go dark; that is expected.
+          </li>
+          <li data-step="release">
+            <strong>Let go when the page says so.</strong>
+            The page should take over the power first, then tell you to release.
+          </li>
+          <li data-step="backup">
+            <strong>Back up.</strong>
+            The page reads all 4 MB of the puck and checks every 64 KB piece.
+          </li>
+          <li data-step="save">
+            <strong>Save the backup.</strong>
+            You choose where it goes. The page reads the saved file back and checks it before anything is written.
+          </li>
+          <li data-step="writing">
+            <strong>Install.</strong>
+            The page writes the partition table, the settings area if needed, and the DARKSIDE app, and checks each one.
+          </li>
+          <li data-step="done">
+            <strong>Restart.</strong>
+            The puck should restart on its own.
+          </li>
+        </ol>
+
+        <fieldset class="choice">
+          <legend>
+            What do you want to do?
+          </legend>
+          <label class="check">
+            <input type="radio" name="mode" value="install" checked>
+            <span><strong>Install DARKSIDE</strong></span>
+          </label>
+          <label class="check">
+            <input type="radio" name="mode" value="restore">
+            <span><strong>Restore a backup</strong> made by this page</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="choice" id="settings-choice">
+          <legend>
+            Bring your settings over?
+          </legend>
+          <label class="check">
+            <input type="radio" name="settings" value="keep" checked>
+            <span><strong>Keep settings</strong> (recommended). If the puck already runs DARKSIDE, its settings, game and history should stay. A puck with the original software should start DARKSIDE with default settings either way; its original settings stay in your backup.</span>
+          </label>
+          <label class="check">
+            <input type="radio" name="settings" value="fresh">
+            <span><strong>Start fresh.</strong> Clear the settings area. DARKSIDE should start with its defaults.</span>
+          </label>
+        </fieldset>
+
+        <div id="restore-files" class="choice" hidden>
+          <p>
+            Pick the backup file and the manifest that was saved with it.
+          </p>
+          <label class="file">
+            Backup (.bin)
+            <input type="file" id="restore-bin" accept=".bin,application/octet-stream">
+          </label>
+          <label class="file">
+            Manifest (.json)
+            <input type="file" id="restore-json" accept=".json,application/json">
+          </label>
+          <p class="hint">
+            Only a backup of this very puck is accepted (matched by its MAC address), and only if the file's SHA-256 matches the manifest. The page first backs up the puck as it is now. The restore writes from 0x8000 to the end; the bootloader is never touched.
+          </p>
+          <p class="hint">
+            When the restore finishes, the puck switches itself off. That is expected: one short press of the power button starts the original software.
+          </p>
+        </div>
+
+        <p id="release-note" class="notice warning" hidden></p>
+        <p class="notice">
+          This page never writes below 0x8000 (the bootloader), never erases the whole chip and never touches eFuses. Nothing is written until your backup is saved and checked. Even so, changing a device's firmware carries some risk, and this is a community project with no warranty.
+        </p>
+        <label class="check">
+          <input type="checkbox" id="risk">
+          <span>I understand the risk, and I will keep the backup file safe.</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="sound">
+          <span>Spoken cues: say out loud when to hold and when to let go of the button (off by default).</span>
+        </label>
+        <p class="actions">
+          <button id="start" class="button" type="button" disabled>
+            Start
+          </button>
+        </p>
+      </section>
+
+      <section class="panel" id="live">
+        <p class="eyebrow">
+          Now
+        </p>
+        <h2 id="now-title" tabindex="-1">
+          Waiting to start
+        </h2>
+        <p id="now-text" class="now-text" aria-live="polite">
+          Tick the box above, then press Start.
+        </p>
+        <p id="touch-warning" class="notice warning" role="alert" hidden>
+          Don't touch the screen.
+        </p>
+        <div class="actions">
+          <button id="holding-btn" class="button" type="button" hidden>
+            I'm holding the button
+          </button>
+          <button id="save-btn" class="button" type="button" hidden>
+            Save backup
+          </button>
+          <label id="verify-label" class="file" hidden>
+            Select both files you just saved (the .bin and the .json), so the page can check them
+            <input type="file" id="verify-file" accept=".bin,.json,application/octet-stream,application/json" multiple>
+          </label>
+          <button id="confirm-btn" class="button" type="button" hidden>
+            I understand, continue
+          </button>
+          <button id="stop-btn" class="button" type="button" hidden>
+            Stop
+          </button>
+          <button id="retry-btn" class="button" type="button" hidden>
+            Try again
+          </button>
+          <button id="recover-btn" class="button" type="button" hidden>
+            Screen still dark?
+          </button>
+        </div>
+        <dl id="facts" class="facts" hidden></dl>
+        <div class="progressline">
+          <span id="progress-text">
+            Progress
+          </span>
+          <span id="progress-label">
+            0%
+          </span>
+        </div>
+        <progress id="progress" max="100" value="0">
+          0%
+        </progress>
+      </section>
+
+      <section class="panel">
+        <h2>
+          Log
+        </h2>
+        <pre id="log" class="log" aria-live="off">Ready. Nothing leaves this browser unless you send a report.</pre>
+        <p class="actions">
+          <button id="copy" class="button" type="button">
+            Copy log
+          </button>
+          <a id="report" class="button" href="https://github.com/mrchristopherstewart/darkside/issues/new" target="_blank" rel="noopener">
+            Send report
+          </a>
+        </p>
+        <p class="hint">
+          Send report opens a new GitHub issue with this log filled in. MAC addresses and file paths are masked. Nothing is sent until you submit it on GitHub.
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2>
+          After installing
+        </h2>
+        <ul>
+          <li>
+            The puck should restart into DARKSIDE by itself.
+            <strong>This first start should not show the boot splash.</strong>
+            The splash appears only after a real power-on, so turn the puck off and on with the button to see it.
+          </li>
+          <li>
+            If the screen is still dark after about ten seconds, click <strong>Screen still dark?</strong> on this page before you unplug anything. The puck may still be waiting in its loader with its power held on; unplugging may not switch it off then. The page should reconnect and restart it. If that does not work, run Install again from the start.
+          </li>
+          <li>
+            Keep the backup file and its .json together, somewhere safe and private. They are the only way back to the original software, and they hold your puck's settings. Don't share them.
+          </li>
+          <li>
+            To go back, open this page, choose Restore, and pick the backup. After a restore the puck should switch off; press the power button without touching the screen to start it.
+          </li>
+          <li>
+            Later versions install with the
+            <a href="update.html">
+              updater
+            </a>.
+          </li>
+        </ul>
+      </section>
+    </main>
+    <footer>
+      Need help using the puck?
+      <a href="guide.html">
+        Read the user guide
+      </a>.
+    </footer>
+    <script type="module" src="js/install/app.js"></script>
+  </body>
+</html>

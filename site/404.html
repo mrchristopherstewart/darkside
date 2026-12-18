@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Page not found · DARKSIDE Life Puck firmware</title>
+    <meta name="description" content="This page does not exist. DARKSIDE is free community firmware for the MetalFab Life Puck, made for Star Wars: Unlimited players.">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#05060A">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <!-- Self-contained on purpose: a host serves this page at any depth, so styles are inline and links are
+         root-relative (the site is meant to live at the root of its own domain). -->
+    <style>
+      @font-face { font-family: "Chakra Petch"; font-weight: 400; font-display: swap; src: url("/fonts/chakra-petch-400.woff2") format("woff2"); }
+      @font-face { font-family: "Chakra Petch"; font-weight: 600; font-display: swap; src: url("/fonts/chakra-petch-600.woff2") format("woff2"); }
+      @font-face { font-family: Michroma; font-display: swap; src: url("/fonts/michroma-400.woff2") format("woff2"); }
+      * { box-sizing: border-box; }
+      body {
+        display: grid;
+        min-height: 100vh;
+        margin: 0;
+        padding: 32px 16px;
+        place-items: center;
+        background: radial-gradient(circle at 50% 30%, #18132b 0, transparent 28rem), #05060a;
+        color: #efe4d2;
+        font: 17px/1.55 "Chakra Petch", system-ui, sans-serif;
+        text-align: center;
+      }
+      main { max-width: 560px; }
+      svg { width: min(180px, 50vw); height: auto; filter: drop-shadow(0 0 24px #8b7cff44); }
+      .code { margin: 18px 0 0; color: #ffc27a; font: 600 13px ui-monospace, monospace; letter-spacing: 0.16em; }
+      h1 { margin: 10px 0 12px; font: clamp(26px, 6vw, 40px) / 1.1 Michroma, sans-serif; letter-spacing: -0.03em; }
+      p { margin: 0 0 22px; }
+      .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+      a { color: #ffc27a; text-underline-offset: 0.2em; }
+      a.button { display: inline-block; padding: 11px 18px; border: 1px solid #ffc27a; border-radius: 999px; background: #ffc27a13; color: #efe4d2; font-weight: 600; text-decoration: none; }
+      a.button.primary { background: #ffc27a; color: #05060a; }
+      a:hover { color: #fff; }
+      a.button.primary:hover { background: #ffd6a3; color: #05060a; }
+      a:focus-visible { outline: 3px solid #ffc27a; outline-offset: 3px; }
+      .small { margin-top: 28px; color: #b8b3bf; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><filter id="w" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter><filter id="v" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs><g stroke-linecap="round"><path d="M30 170L170 30" stroke="#FFC27A" stroke-width="22" opacity=".56" filter="url(#w)"/><path d="M30 30L170 170" stroke="#8B7CFF" stroke-width="22" opacity=".56" filter="url(#v)"/><path d="M30 170L170 30" stroke="#FFC27A" stroke-width="8"/><path d="M30 30L170 170" stroke="#8B7CFF" stroke-width="8"/><path d="M30 170L170 30M30 30L170 170" stroke="#FFFDF7" stroke-width="3.4"/></g><circle cx="100" cy="100" r="50" fill="#EFE4D2"/><circle cx="106" cy="105" r="50" fill="#05060A"/></svg>
+      <p class="code">ERROR 404</p>
+      <h1>Lost in the eclipse.</h1>
+      <p>This page doesn’t exist, or it moved. The firmware is still where you left it.</p>
+      <div class="links">
+        <a class="button primary" href="/">DARKSIDE home</a>
+        <a class="button" href="/install.html">Install</a>
+        <a class="button" href="/guide.html">User guide</a>
+      </div>
+      <p class="small">DARKSIDE: free, unofficial community firmware for the MetalFab Life Puck.</p>
+    </main>
+  </body>
+</html>

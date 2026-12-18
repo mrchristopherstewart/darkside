@@ -1,0 +1,7 @@
+## Managed components, pinned to exact versions (dependencies.lock records the resolved tree).
+dependencies:
+  idf: ">=5.4,<5.5"
+  lvgl/lvgl: "==8.4.0"
+  espressif/esp_lvgl_port: "==2.7.2"
+  espressif/esp_lcd_gc9a01: "==2.0.4"
+  espressif/esp_lcd_touch_cst816s: "==1.1.2"

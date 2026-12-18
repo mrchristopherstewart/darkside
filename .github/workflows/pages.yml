@@ -1,0 +1,65 @@
+# Deploy the website (site/) to GitHub Pages, without its tests and developer notes.
+# Pages source must be set to "GitHub Actions" in the repository settings. The custom domain
+# (darkside.mrchrisstewart.com, as in site/CNAME) is set there too, with Enforce HTTPS ticked:
+# Web Serial needs HTTPS.
+name: Deploy site to Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      - name: Assemble the deploy set (site/ minus tests and developer notes)
+        run: |
+          mkdir _site
+          cp -a site/. _site/
+          rm -rf _site/tests
+          rm -f _site/js/install/README.md
+          # Fail rather than publish a placeholder or a test file.
+          test ! -e _site/tests
+          test -s _site/firmware/darkside.bin
+          if grep -rlE 'DOMAIN\.example|OWNER/' _site; then
+            echo "placeholder found in the deploy set"; exit 1
+          fi
+          # The firmware must match its manifest, or the installer and updater would refuse it.
+          want_sha=$(jq -r '.files[] | select(.name=="darkside.bin") | .sha256' _site/firmware/manifest.json)
+          want_size=$(jq -r '.files[] | select(.name=="darkside.bin") | .size' _site/firmware/manifest.json)
+          have_sha=$(sha256sum _site/firmware/darkside.bin | cut -d' ' -f1)
+          have_size=$(stat -c %s _site/firmware/darkside.bin)
+          if [ "$want_sha" != "$have_sha" ] || [ "$want_size" != "$have_size" ]; then
+            echo "darkside.bin does not match manifest.json"; exit 1
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,42 @@
+DARKSIDE
+Copyright 2026 The DARKSIDE contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE), except the firmware's font bitmaps
+firmware/main/fonts/lp_digits_*.c and lp_rajdhani_*.c, which are Modified Versions of fonts under the SIL Open Font
+License 1.1 (licence files beside them). The Apache licence does not grant permission to use the DARKSIDE name or
+emblem, except as its section 6 allows.
+
+DARKSIDE is an unofficial community project, not affiliated with or endorsed by Lucasfilm Ltd., Disney, Fantasy Flight
+Games, Asmodee, or the puck's manufacturer.
+
+THIRD-PARTY NOTICES
+
+This repository has three parts. Each carries the notices for what it contains or ships:
+
+firmware/  The firmware source. firmware/NOTICE lists the third-party software and fonts in the firmware's
+           application image (ESP-IDF 5.4.4 with FreeRTOS, lwIP, Mbed TLS, wpa_supplicant and others; newlib;
+           Espressif's LCD, touch and LVGL port components; LVGL 8.4.0; Rajdhani, Source Sans 3 and Montserrat),
+           with an inventory of the release link and the full licence texts. The ESP-IDF components and LVGL are
+           fetched at build time (firmware/dependencies.lock) and are not in this repository.
+
+site/      The website, the browser installer (install.html) and the updater (update.html). site/NOTICE.txt is the
+           notice served with the site: the firmware notice above (the site serves the firmware image, at
+           site/firmware/darkside.bin) plus the parts below, which are in this repository:
+
+  OpenPuck (https://github.com/wavemoran/openpuck)
+    The installer (site/js/install/) is adapted in part from OpenPuck.
+    Copyright 2026 David Moran and contributors. Apache License 2.0.
+    Modified by the DARKSIDE contributors. OpenPuck's NOTICE is reproduced unchanged in
+    site/js/install/OPENPUCK-NOTICE.txt and its licence is in site/js/install/OPENPUCK-LICENSE.txt.
+
+  esptool-js 0.7.1 (https://github.com/espressif/esptool-js), used by the installer and the updater
+    Copyright Espressif Systems (Shanghai) CO LTD. Apache License 2.0.
+    Vendored, unmodified, in site/js/vendor/esptool-js/ (see its LICENSE and README.md).
+
+  Website fonts, self-hosted in site/fonts/
+    Chakra Petch (Copyright 2018 The Chakra Petch Project Authors), JetBrains Mono (Copyright 2020 The JetBrains
+    Mono Project Authors) and Michroma (Copyright 2011 The Michroma Project Authors). SIL Open Font License 1.1;
+    each licence is beside the fonts (site/fonts/OFL-*.txt).
+
+docs/      The user documentation and its screenshots (simulator renders of the firmware's own screens). This
+           project's own work, under the Apache License 2.0.

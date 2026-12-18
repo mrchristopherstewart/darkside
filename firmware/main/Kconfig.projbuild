@@ -1,0 +1,11 @@
+menu "Life Puck"
+
+    config LIFEPUCK_DEV_BUILD
+        bool "Development build"
+        default y
+        help
+            Development build: GPIO7 keep-alive hold at boot, soft-off on the button,
+            and the devcmd serial channel. Release builds (sdkconfig.release) clear the
+            hold at boot and every off path cuts power for real.
+
+endmenu

@@ -1,0 +1,9 @@
+build/
+build-release/
+managed_components/
+sdkconfig
+sdkconfig.old
+test/host/*.exe
+images/
+archive/
+test/sim/build/

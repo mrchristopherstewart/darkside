@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>DARKSIDE: Life Puck firmware for Star Wars: Unlimited</title>
+    <meta name="description" content="Free, open-source firmware for the MetalFab Life Puck, made for Star Wars: Unlimited: undo, coin flip, match timer, photo backgrounds.">
+    <link rel="canonical" href="https://darkside.mrchrisstewart.com/">
+    <meta name="theme-color" content="#05060A">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+    <link rel="preload" href="fonts/chakra-petch-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/michroma-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/site.css">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="DARKSIDE">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:title" content="DARKSIDE: free Life Puck firmware for Star Wars: Unlimited">
+    <meta property="og:description" content="A clearer life counter for the MetalFab Life Puck. Undo, hold-to-confirm, coin flip, a long match timer and your own backgrounds. Free and open source.">
+    <meta property="og:url" content="https://darkside.mrchrisstewart.com/">
+    <meta property="og:image" content="https://darkside.mrchrisstewart.com/img/og-card.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="DARKSIDE emblem and wordmark beside a Life Puck showing a two-player life count and the DARKSIDE menu.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="DARKSIDE: free Life Puck firmware for Star Wars: Unlimited">
+    <meta name="twitter:description" content="A clearer life counter for the MetalFab Life Puck. Undo, coin flip, match timer, your own backgrounds. Free and open source.">
+    <meta name="twitter:image" content="https://darkside.mrchrisstewart.com/img/og-card.png">
+    <meta name="twitter:image:alt" content="DARKSIDE emblem and wordmark beside a Life Puck showing a two-player life count and the DARKSIDE menu.">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "DARKSIDE",
+        "description": "Free, open-source community firmware for the MetalFab Life Puck life counter, made for Star Wars: Unlimited players.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "MetalFab Life Puck (ESP32-C3)",
+        "url": "https://darkside.mrchrisstewart.com/",
+        "image": "https://darkside.mrchrisstewart.com/img/og-card.png",
+        "license": "https://darkside.mrchrisstewart.com/LICENSE.txt",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <nav aria-label="Main">
+      <a class="brand" href="index.html" aria-label="DARKSIDE home">
+        <img src="img/emblem.svg" alt="" width="28" height="28">
+        DARKSIDE
+      </a>
+      <div class="navlinks">
+        <a href="#features">Features</a>
+        <a href="install.html">Install</a>
+        <a href="guide.html">Guide</a>
+        <a href="update.html">Update</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/mrchristopherstewart/darkside">GitHub</a>
+      </div>
+    </nav>
+    <main id="main" tabindex="-1">
+      <header class="hero hero-split">
+        <div>
+          <p class="eyebrow">Community firmware for the MetalFab Life Puck</p>
+          <h1>
+            <img src="img/emblem.svg" alt="" width="92" height="92">
+            DARKSIDE
+          </h1>
+          <p class="pitch">A clearer life counter for your Life Puck, built for <em>Star&nbsp;Wars: Unlimited</em> tables.</p>
+          <p class="lede">
+            Undo, hold-to-confirm, a coin flip, a long match timer and your own photo backgrounds, with the gestures you already know. Free and open source.
+          </p>
+          <p class="ctas">
+            <a class="button primary" href="install.html">Install in your browser</a>
+            <a class="button" href="#features">See features</a>
+          </p>
+          <p class="fineprint">
+            Chrome or Edge on Windows, Linux or ChromeOS; not supported on Mac for now. Your original firmware is backed up before anything is written.
+            Already running DARKSIDE? <a href="update.html">Update it here</a>.
+          </p>
+        </div>
+        <figure class="demo">
+          <picture id="demo-pic">
+            <source media="(prefers-reduced-motion: reduce)" srcset="img/demo-poster.png">
+            <source type="image/webp" srcset="img/demo.webp">
+            <img src="img/demo.gif" width="480" height="560" data-poster="img/demo-poster.png" alt="Animated demo of DARKSIDE on a Life Puck: tapping and swiping the life total, the history screen with undo, holding to confirm a switch to two players, a two-player game, a coin flip picking who goes first, setting a 55-minute match timer, and the flashing time's-up alert.">
+          </picture>
+          <figcaption>
+            <button type="button" class="linkbutton" id="demo-toggle" hidden>Pause animation</button>
+          </figcaption>
+        </figure>
+      </header>
+
+      <section id="features" aria-labelledby="why-h">
+        <p class="eyebrow">Why DARKSIDE</p>
+        <h2 id="why-h">Careful by design. Better at the table.</h2>
+        <p class="intro">
+          The Life Puck’s built-in software can’t be updated and its source isn’t published. DARKSIDE is a from-scratch replacement that keeps what works and fixes what doesn’t.
+        </p>
+        <div class="grid why">
+          <article class="card">
+            <span class="tag">Safety</span>
+            <h3>Never touches the bootloader</h3>
+            <p>DARKSIDE writes only above the puck’s startup code. It never rewrites the bootloader, never changes one-time chip settings (eFuses) and never turns off the chip’s built-in recovery mode, so a failed install can be retried, and the installer can restore your backup.</p>
+          </article>
+          <article class="card">
+            <span class="tag">Safety</span>
+            <h3>Backup first, restore any time</h3>
+            <p>Before anything is written, the installer reads your puck’s whole flash, checks it piece by piece, saves it to your computer and checks the saved file. Keep that file: the same page puts your original back from it.</p>
+          </article>
+          <article class="card">
+            <span class="tag">Safety</span>
+            <h3>Undo and hold-to-confirm</h3>
+            <p>Undo the last change, or a whole burst of quick taps. Reset and the 1P/2P switch ask for a 0.7&nbsp;s hold when there is a game to lose, so a stray touch can’t wipe a match.</p>
+          </article>
+          <article class="card">
+            <span class="tag">At the table</span>
+            <h3>Your own backgrounds over Wi-Fi</h3>
+            <p>Scan the QR code on the puck, pick a photo on your phone, frame it in the circle and upload. 18 image slots plus ten built-in colours. No app and no internet connection needed.</p>
+          </article>
+          <article class="card">
+            <span class="tag">At the table</span>
+            <h3>Coin flip</h3>
+            <p>Heads or tails in one-player mode. In two-player mode it picks which player goes first.</p>
+          </article>
+          <article class="card">
+            <span class="tag">At the table</span>
+            <h3>A long match timer</h3>
+            <p>Anything from 1 minute to 99:59:59. A pill on the counter shows the time left, turns amber in the last minute, and the rim flashes when time is up.</p>
+          </article>
+          <article class="card">
+            <span class="tag">At the table</span>
+            <h3>Keeps the original gestures</h3>
+            <p>Tap the top or bottom for +1 / −1, swipe for ±5, long-press for the corner menu. If you know the stock puck, you already know DARKSIDE.</p>
+          </article>
+          <article class="card">
+            <span class="tag">Open</span>
+            <h3>Free and open source</h3>
+            <p>Apache-2.0 licensed, with no accounts and no cost. Read the source, build it yourself, or send a fix.</p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="more-h">
+        <p class="eyebrow">Also on board</p>
+        <h2 id="more-h">The small things, done properly.</h2>
+        <ul class="checks">
+          <li>The biggest life number the round screen allows, with a 6 / 9 underline.</li>
+          <li>Digits switch between white and dark so they stay readable on any colour or photo.</li>
+          <li>One or two players, each half with its own colour or image.</li>
+          <li>A history of the last 250 changes: who, how much, totals and game clock.</li>
+          <li>Short press for standby, long press for a true power-off.</li>
+          <li>Auto-off from 5 to 30 minutes (or off), and auto-dim after a minute idle.</li>
+          <li>Battery as a bar or a percentage, a charging bolt, and a one-time 10&nbsp;% warning.</li>
+          <li>Brightness from 5 to 100&nbsp;% in 1&nbsp;% steps.</li>
+          <li>Update mode: install new versions yourself from a computer, no tools to set up.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="screens-h">
+        <p class="eyebrow">Screens</p>
+        <h2 id="screens-h">The interface, at a glance.</h2>
+        <p class="intro">Simulator renders of the real firmware screens. The puck’s display is round; so are these.</p>
+        <div class="shots">
+          <figure class="shot">
+            <img src="img/counter-2p.png" width="480" height="480" loading="lazy" alt="Two-player counter: 6 on the left and 9 on the right, both underlined so they read the right way up.">
+            <figcaption>Two-player counter</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="img/radial-menu.png" width="480" height="480" loading="lazy" alt="Radial corner menu with MENU, TO 2P, RESET and HISTORY around a CANCEL button.">
+            <figcaption>Radial corner menu</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="img/hold-to-confirm.png" width="480" height="480" loading="lazy" alt="Switch to 1P? confirmation: a HOLD button with a progress ring, and tap outside to cancel.">
+            <figcaption>Hold to confirm</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="img/history-undo.png" width="480" height="480" loading="lazy" alt="History screen listing recent changes per player with totals and times, and an UNDO button at the bottom.">
+            <figcaption>History and undo</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="img/coin-flip.png" width="480" height="480" loading="lazy" alt="Coin flip screen showing HEADS.">
+            <figcaption>Coin flip</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="img/timer.png" width="480" height="480" loading="lazy" alt="Timer screen running at 5:07, with the minute wedges dimmed while it runs and RESET at the bottom.">
+            <figcaption>Match timer</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="img/wifi-upload.png" width="480" height="480" loading="lazy" alt="Wi-Fi upload screen: a QR code, open 192.168.4.1 on Darkside-1A2B, CHANNEL and DONE.">
+            <figcaption>Wi-Fi image upload</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="img/image-backgrounds.png" width="480" height="480" loading="lazy" alt="Two-player counter over two uploaded image backgrounds, shown with test patterns.">
+            <figcaption>Your own backgrounds</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="install" aria-labelledby="install-h">
+        <p class="eyebrow">Install</p>
+        <h2 id="install-h">Three steps, from your browser.</h2>
+        <p class="intro">
+          You need the puck, a USB-C cable that carries data, and a computer running Chrome or Edge on Windows, Linux or ChromeOS. Nothing to download or set up.
+        </p>
+        <ol class="stepgrid">
+          <li class="card">
+            <h3>Connect</h3>
+            <p>Plug the puck into your computer and open the installer. Choose the puck when the browser asks; the page tells you when to press the puck’s button.</p>
+          </li>
+          <li class="card">
+            <h3>Back up</h3>
+            <p>The installer reads all of your puck’s original firmware, checks it, and saves it where you choose, then reads the saved file back to check it. Nothing is written before that. Keep the file.</p>
+          </li>
+          <li class="card">
+            <h3>Install</h3>
+            <p>DARKSIDE is written above the bootloader and checked, then the puck restarts into it. The same page can restore your backup.</p>
+          </li>
+        </ol>
+        <p class="ctas">
+          <a class="button primary" href="install.html">Install in your browser</a>
+          <a class="button" href="guide.html">Read the user guide</a>
+        </p>
+      </section>
+
+      <section aria-labelledby="compare-h">
+        <p class="eyebrow">Feature detail</p>
+        <h2 id="compare-h">Original vs DARKSIDE</h2>
+        <p class="intro">“Original” means the puck’s built-in firmware, as read from a backup of a real puck. Where something is not known, the table says so.</p>
+        <div class="panel table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Feature</th><th scope="col">Original</th><th scope="col">DARKSIDE</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Tap / swipe / long-press on the counter</td><td>Tap +/-1, swipe +/-5, long-press opens the corner menu</td><td>Same</td></tr>
+              <tr><td>Corner menu</td><td>Menu, 1P/2P, history, reset (reset and 1P/2P act at once)</td><td>Same four corners. Reset and 1P/2P ask for a 0.7 s hold when there is something to lose</td></tr>
+              <tr><td>Life range, history length</td><td>-999 to 999, last 250 changes</td><td>Same</td></tr>
+              <tr><td>2P layout</td><td>Left / right halves (probably not rotated)</td><td>Same</td></tr>
+              <tr><td>Undo</td><td>None recorded</td><td>Undo of the last change or burst</td></tr>
+              <tr><td>Timer</td><td>Counts down; no alarm found. Tap the label to start / pause</td><td>Set in the menu; flashing rim alert and "TIME" at zero</td></tr>
+              <tr><td>Coin flip</td><td>None recorded</td><td>HEADS / TAILS, or first player</td></tr>
+              <tr><td>6 / 9 underline</td><td>None recorded</td><td>Yes</td></tr>
+              <tr><td>Digit readability</td><td>White digits (1.4:1 contrast on bright green)</td><td>Digits switch white or dark by contrast</td></tr>
+              <tr><td>Backgrounds</td><td>Colours chosen in a Background menu; whether images exist: unknown</td><td>Ten colours, a custom colour, and 18 uploaded images</td></tr>
+              <tr><td>Wi-Fi / phone upload</td><td>No Wi-Fi code found</td><td>Image upload over the puck's own Wi-Fi</td></tr>
+              <tr><td>Brightness</td><td>Slider 10 to 50</td><td>5 to 100 %, 1 % steps</td></tr>
+              <tr><td>Low brightness</td><td>Choosing 10 to 19 can wipe the saved game at next power-on (probable bug)</td><td>Not carried over</td></tr>
+              <tr><td>Auto-off</td><td>Fixed 8 min, no setting</td><td>On / off, 5 / 8 / 10 / 15 / 30 min (default 8)</td></tr>
+              <tr><td>Power button</td><td>Powers off at once</td><td>Short press standby, long press (about 2 s) true off</td></tr>
+              <tr><td>Standby</td><td>None (no sleep code found)</td><td>Yes; powers off after 30 min in standby</td></tr>
+              <tr><td>Auto-dim</td><td>None recorded</td><td>After 60 s, to 20 %; the waking touch is ignored</td></tr>
+              <tr><td>Battery display</td><td>Bar (green / orange / red) with a Show switch; charging icon</td><td>Bar or percent, charging bolt, 10 % warning</td></tr>
+              <tr><td>Low-battery shutdown</td><td>At about 3.3 V (0 %)</td><td>Same cut-off</td></tr>
+              <tr><td>Updates</td><td>No update path: no update partition</td><td>Update mode, driven from a computer</td></tr>
+              <tr><td>Version screen</td><td>Shows "Ver:2.0-0x-00" on a long press (where: unknown)</td><td>Shown on Settings &gt; System</td></tr>
+              <tr><td>Typeface</td><td>Bold sans digits</td><td>Same typeface for digits</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="faq" class="faq" aria-labelledby="faq-h">
+        <p class="eyebrow">Questions</p>
+        <h2 id="faq-h">FAQ</h2>
+        <details>
+          <summary>Is it safe to install?</summary>
+          <p>The installer saves a full backup of your puck’s original firmware, and checks it, before it writes anything. DARKSIDE never writes the bootloader, never changes the chip’s one-time settings (eFuses) and never turns off the chip’s built-in recovery mode, so a failed install can be retried, and the installer can restore your backup. The installer also checks that it is talking to the right chip (an ESP32-C3 with 4&nbsp;MB of flash) and stops, with nothing written, if it isn’t.</p>
+          <p>It is a firmware replacement written by volunteers and provided as is. Read the <a href="#disclaimer">disclaimer</a> before you start.</p>
+        </details>
+        <details>
+          <summary>Can I go back to the original firmware?</summary>
+          <p>Yes. Open the installer, choose Restore and pick your backup file with the .json saved beside it: it writes your original back to the puck. When it finishes the puck switches itself off; one short press of the button starts the original software. Only a backup of that same puck is accepted. You can restore at any time and install DARKSIDE again afterwards. Restoring brings back the settings stored in that backup, so keep the backup file somewhere safe.</p>
+        </details>
+        <details>
+          <summary>Which browsers work?</summary>
+          <p>Chrome or Edge on a Windows, Linux or ChromeOS computer. The installer talks to the puck over USB with the browser’s Web Serial feature, which those browsers support. Install, restore and update have been tried on a real puck in Chrome; Edge has not yet. Phones and tablets can’t install, but your phone is what you use to upload background images later.</p>
+        </details>
+        <details>
+          <summary>Does it work on a Mac?</summary>
+          <p>Not supported for now: Chrome and Edge on a Mac have been reported to corrupt data read from the puck. Please install from a Windows, Linux or ChromeOS computer.</p>
+        </details>
+        <details>
+          <summary>Does it void anything?</summary>
+          <p>Installing replaces the software on your puck and may void the manufacturer’s warranty. Nothing is changed permanently on the chip: no eFuses are burned and the bootloader is left alone, so restoring your backup returns the puck to its original software.</p>
+        </details>
+        <details>
+          <summary>Is this affiliated with MetalFab, Lucasfilm or Fantasy Flight Games?</summary>
+          <p>No. DARKSIDE is an unofficial fan project. It is not made, endorsed or supported by MetalFab, Lucasfilm Ltd., Disney, Fantasy Flight Games or Asmodee. Star Wars: Unlimited and Life Puck are named only to say who this is for and which device it runs on. No official logos or artwork are used.</p>
+        </details>
+        <details>
+          <summary>Do I have to play Star Wars: Unlimited?</summary>
+          <p>No. DARKSIDE is a general life counter (−999 to 999, one or two players), so it works for any game you’d use the puck for. It was simply made by and for SWU players.</p>
+        </details>
+        <details>
+          <summary>How do I get updates?</summary>
+          <p>Plug the puck into your computer and open the <a href="update.html">browser updater</a> first. Then, on the puck, open Settings &gt; System &gt; Update mode and hold to confirm: the puck waits for the updater, which writes the new version and restarts it. The updater rewrites only the DARKSIDE app, not your settings or images.</p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <div class="footgrid">
+        <div id="disclaimer">
+          <p>
+            <strong>Disclaimer.</strong> DARKSIDE is an unofficial community fan project, not affiliated with or endorsed by MetalFab, Lucasfilm Ltd., Disney, Fantasy Flight Games or Asmodee. Star Wars: Unlimited, Life Puck and MetalFab are trademarks of their respective owners.
+          </p>
+          <p>
+            Use at your own risk. DARKSIDE is provided as is, with no warranty of any kind. Installing it replaces the software on your puck and may void any warranty. Keep the backup the installer makes. The authors are not liable for any damage or loss.
+          </p>
+        </div>
+        <div>
+          <ul class="footlinks">
+            <li><a href="install.html">Install</a></li>
+            <li><a href="update.html">Update</a></li>
+            <li><a href="guide.html">User guide</a></li>
+            <li><a href="https://github.com/mrchristopherstewart/darkside">Source on GitHub</a></li>
+            <li><a href="LICENSE.txt">License (Apache-2.0)</a></li>
+            <li><a href="NOTICE.txt">NOTICE</a></li>
+            <li><a href="#disclaimer">Disclaimer</a></li>
+          </ul>
+          <p style="margin-top:14px">
+            Fonts: <a href="fonts/OFL-chakrapetch.txt">Chakra Petch</a>, <a href="fonts/OFL-jetbrainsmono.txt">JetBrains Mono</a> and <a href="fonts/OFL-michroma.txt">Michroma</a>, each under the SIL Open Font License 1.1.
+          </p>
+        </div>
+      </div>
+    </footer>
+    <script>
+      // Pause / play for the demo loop. Without JavaScript the button stays hidden and the <picture> rules apply
+      // (reduced-motion visitors get the still poster).
+      (function () {
+        var pic = document.getElementById('demo-pic'), btn = document.getElementById('demo-toggle');
+        if (!pic || !btn) return;
+        var img = pic.querySelector('img'), poster = img.getAttribute('data-poster'), anim = img.getAttribute('src');
+        var webp = pic.querySelector('source[type="image/webp"]');
+        pic.querySelectorAll('source').forEach(function (s) { s.remove(); });
+        function set(playing) {
+          if (playing) { pic.insertBefore(webp, img); img.src = anim; }
+          else { if (webp.parentNode) webp.remove(); img.src = poster; }
+          btn.textContent = playing ? 'Pause animation' : 'Play animation';
+          btn.dataset.playing = playing ? '1' : '';
+        }
+        set(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        btn.hidden = false;
+        btn.addEventListener('click', function () { set(!btn.dataset.playing); });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,130 @@
+/* Install page additions. Colours and type come from site.css. */
+
+/* site.css gives .button and .file a display value, which would otherwise beat the hidden attribute. */
+[hidden] {
+  display: none !important;
+}
+
+.install-title {
+  font-size: clamp(30px, 6vw, 52px);
+}
+
+.install section {
+  margin: 40px 0;
+}
+
+.gate {
+  margin: 24px 0;
+}
+
+.install-steps {
+  padding-left: 22px;
+}
+
+.install-steps li {
+  margin: 0.5em 0;
+  color: var(--muted);
+}
+
+.install-steps li strong {
+  color: var(--ink);
+}
+
+.install-steps li.done {
+  opacity: 0.6;
+}
+
+.install-steps li.current {
+  color: var(--ink);
+}
+
+.install-steps li.current::marker {
+  color: var(--warm);
+}
+
+.install-steps li.current strong {
+  color: var(--warm);
+}
+
+.choice {
+  margin: 22px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.choice legend {
+  padding: 0 6px;
+  color: var(--warm);
+  font: 600 12px "JetBrains Mono", monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 10px 0;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: var(--warm);
+}
+
+.file {
+  display: block;
+  margin: 10px 0;
+}
+
+.file input {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.now-text {
+  font-size: clamp(17px, 2.6vw, 21px);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  font-size: 14px;
+}
+
+.facts dt {
+  color: var(--warm);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: "JetBrains Mono", monospace;
+}
+
+#live.busy {
+  border-color: var(--warm);
+}
+
+#live.alert {
+  border-color: var(--violet);
+}

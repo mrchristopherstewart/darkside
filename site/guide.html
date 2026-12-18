@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>DARKSIDE user guide: Life Puck firmware for Star Wars: Unlimited</title>
+    <meta name="description" content="How to use DARKSIDE on a MetalFab Life Puck: gestures, menu, undo, history, match timer, coin flip, photo backgrounds, updates and restoring the original.">
+    <link rel="canonical" href="https://darkside.mrchrisstewart.com/guide.html">
+    <meta name="theme-color" content="#05060A">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+    <link rel="preload" href="fonts/chakra-petch-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/site.css">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="DARKSIDE">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:title" content="DARKSIDE user guide: Life Puck firmware for Star Wars: Unlimited">
+    <meta property="og:description" content="Everything you need to run DARKSIDE on your MetalFab Life Puck, on one page: gestures, menu, undo, timer, coin flip, photo backgrounds, updates and restoring the original.">
+    <meta property="og:url" content="https://darkside.mrchrisstewart.com/guide.html">
+    <meta property="og:image" content="https://darkside.mrchrisstewart.com/img/og-card.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="DARKSIDE emblem and wordmark beside a Life Puck showing a two-player life count and the DARKSIDE menu.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="DARKSIDE user guide: Life Puck firmware for Star Wars: Unlimited">
+    <meta name="twitter:description" content="Everything you need to run DARKSIDE on your MetalFab Life Puck, on one page.">
+    <meta name="twitter:image" content="https://darkside.mrchrisstewart.com/img/og-card.png">
+    <meta name="twitter:image:alt" content="DARKSIDE emblem and wordmark beside a Life Puck showing a two-player life count and the DARKSIDE menu.">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <nav aria-label="Main">
+      <a class="brand" href="index.html" aria-label="DARKSIDE home">
+        <img src="img/emblem.svg" alt="" width="28" height="28">
+        DARKSIDE
+      </a>
+      <div class="navlinks">
+        <a href="index.html#features">Features</a>
+        <a href="install.html">Install</a>
+        <a href="guide.html" aria-current="page">Guide</a>
+        <a href="update.html">Update</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="https://github.com/mrchristopherstewart/darkside">GitHub</a>
+      </div>
+    </nav>
+    <main id="main" class="guide" tabindex="-1">
+      <header>
+        <p class="eyebrow">DARKSIDE user guide</p>
+        <h1 style="font-size:clamp(30px,6vw,52px)">One page. Everything you need.</h1>
+        <p>How to use DARKSIDE on your Life Puck. The screens below are simulator renders of the real firmware screens.</p>
+        <ul class="toc" aria-label="On this page">
+          <li><a href="#power">Power</a></li>
+          <li><a href="#counter">Counter</a></li>
+          <li><a href="#menu">Menu, history, undo</a></li>
+          <li><a href="#timer">Timer</a></li>
+          <li><a href="#coin">Coin flip</a></li>
+          <li><a href="#twop">2P mode</a></li>
+          <li><a href="#settings">Settings</a></li>
+          <li><a href="#images">Images</a></li>
+          <li><a href="#update">Update mode</a></li>
+          <li><a href="#battery">Battery</a></li>
+          <li><a href="#restore">Restore the original</a></li>
+        </ul>
+      </header>
+      <section id="power">
+        <h2>Power on and off</h2>
+        <table>
+          <thead>
+            <tr><th scope="col">You do</th><th scope="col">What happens</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Press the button</td><td>Power on (boot screen, then the counter).</td></tr>
+            <tr><td>Short press (under 2 s)</td><td><strong>Standby.</strong> The screen goes dark and your game is kept. A press or a touch wakes it.</td></tr>
+            <tr><td>Long press (about 2 s)</td><td>“POWERING OFF - release the button”, then a <strong>true power-off</strong>. Press the button to turn it back on.</td></tr>
+            <tr><td>Leave it alone</td><td>After the Auto-off time (default 8 min) the puck goes to standby. After 30 more minutes in standby it powers off for real.</td></tr>
+          </tbody>
+        </table>
+        <p>Auto-off is set in Settings: 5, 8, 10, 15 or 30 min, or off. A touch or a running timer resets the countdown.</p>
+      </section>
+      <section id="counter">
+        <h2>The counter</h2>
+        <img src="img/counter-2p.png" width="480" height="480" loading="lazy" alt="Two-player counter: 6 on the left and 9 on the right, both underlined so they read the right way up.">
+        <ul>
+          <li><strong>Tap</strong> the top half: +1. Tap the bottom half: -1.</li>
+          <li><strong>Swipe up / down:</strong> +5 / -5.</li>
+          <li>In <strong>2P</strong>, the left half is Player 1 and the right half is Player 2. Each half works on its own.</li>
+          <li>A small chip shows what just changed (“+3” for quick taps in a row). A 6 or a 9 gets an underline so you can read it upside down.</li>
+          <li>Life runs from -999 to 999.</li>
+          <li>The first touch after standby, dimming or an alert only wakes the screen. It never changes a life total.</li>
+        </ul>
+        <img src="img/counter-1p-timer-battery.png" width="480" height="480" loading="lazy" alt="One-player counter showing 29 on violet, with a timer pill and a battery bar below.">
+      </section>
+      <section id="menu">
+        <h2>Menu, history and undo</h2>
+        <p><strong>Long-press</strong> (about 0.4 s) anywhere on the counter, drag to a corner and let go:</p>
+        <img src="img/radial-menu.png" width="480" height="480" loading="lazy" alt="Radial corner menu: MENU top-left, TO 2P top-right, RESET bottom-left, HISTORY bottom-right, CANCEL in the middle.">
+        <table>
+          <thead>
+            <tr><th scope="col">Corner</th><th scope="col">Does</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Top-left</td><td>MENU</td></tr>
+            <tr><td>Top-right</td><td>Switch 1P / 2P</td></tr>
+            <tr><td>Bottom-right</td><td>HISTORY</td></tr>
+            <tr><td>Bottom-left</td><td>RESET</td></tr>
+          </tbody>
+        </table>
+        <p>Releasing in the middle cancels. Reset and 1P/2P ask you to <strong>hold HOLD for 0.7 s</strong> when there is a game to lose; tap anywhere else to cancel.</p>
+        <img src="img/hold-to-confirm.png" width="480" height="480" loading="lazy" alt="Switch to 1P? confirmation: a HOLD button with a progress ring, and tap outside to cancel.">
+        <p><strong>Menu</strong> (six wedges): Timer, Set Life, Colours, Settings, Coin Flip, Undo. CLOSE in the middle returns to the counter. Menu screens return to the counter after 20 s without a touch.</p>
+        <img src="img/menu.png" width="480" height="480" loading="lazy" alt="Menu with six wedges: Timer, Set Life, Colours, Settings, Coin Flip and Undo, with CLOSE in the middle.">
+        <p><strong>History</strong> lists the newest changes first (who, how much, totals, game clock). Swipe up or down to scroll. <strong>UNDO</strong> (in Menu or History) removes the newest change, or the whole burst of quick taps shown as one chip, and restores that player’s life. There is no redo. The puck keeps the last 250 changes.</p>
+        <img src="img/history-undo.png" width="480" height="480" loading="lazy" alt="History screen listing recent changes per player with totals and times, and an UNDO button at the bottom.">
+        <p><strong>Set Life</strong> sets the starting life (-999 to 999; in 2P tap the centre to switch player). <strong>SET</strong> applies it to the current life as well.</p>
+      </section>
+      <section id="timer">
+        <h2>Timer</h2>
+        <p>Menu &gt; Timer. Set 1 min to 99:59:59 with the +/- 1 and 5 min wedges (they work while the timer is off or at its full time). Tap the centre to start or pause. SHOW / HIDE / RESET sits at the bottom. When the timer is on, a small pill on the counter shows the time left. It turns amber in the last minute and shows “TIME” in red at zero, with a three-flash rim alert. Tap to dismiss. A running timer keeps the puck from going to standby.</p>
+        <img src="img/timer.png" width="480" height="480" loading="lazy" alt="Timer screen running at 5:07, with the minute wedges dimmed while it runs and RESET at the bottom.">
+      </section>
+      <section id="coin">
+        <h2>Coin flip</h2>
+        <p>Menu &gt; Coin Flip, then tap the centre to flip (tap again to re-flip). 1P shows HEADS or TAILS. 2P shows which player goes first.</p>
+        <img src="img/coin-flip.png" width="480" height="480" loading="lazy" alt="Coin flip screen showing HEADS.">
+      </section>
+      <section id="twop">
+        <h2>2P mode</h2>
+        <p>Switch from the radial menu (top-right, hold to confirm). Each half has its own colour (or image), life and chip. Switching starts a new game.</p>
+      </section>
+      <section id="settings">
+        <h2>Settings</h2>
+        <p>Menu &gt; Settings.</p>
+        <img src="img/settings.png" width="480" height="480" loading="lazy" alt="Settings screen with wedges for Brightness, Battery, Auto-off, System, Wi-Fi and Auto-dim.">
+        <ul>
+          <li><strong>Brightness:</strong> 5 to 100 %, 1 % steps, live preview.</li>
+          <li><strong>Battery:</strong> hidden, bar, or percent.</li>
+          <li><strong>Auto-off:</strong> see Power above.</li>
+          <li><strong>Auto-dim:</strong> after 60 s without a touch the screen fades to 20 % of your brightness. The next touch wakes it.</li>
+          <li><strong>Wi-Fi:</strong> image upload (next section).</li>
+          <li><strong>System:</strong> version and Update mode.</li>
+        </ul>
+        <p><strong>Colours</strong> (Menu &gt; Colours): swipe or tap the arrows to pick a colour for each player; in 2P tap the name plate to switch player. The digits switch between white and dark so they stay readable.</p>
+        <img src="img/colours.png" width="480" height="480" loading="lazy" alt="Colour selector in two-player mode: arrows either side, the right half set to TOXIC green, and a DONE button.">
+      </section>
+      <section id="images">
+        <h2>Images and upload</h2>
+        <p>You can use your own pictures as backgrounds. The puck holds up to 18.</p>
+        <ol>
+          <li>Settings &gt; Wi-Fi. The puck shows a QR code.</li>
+          <li>On your phone, scan it to join the puck’s own network (it is called <code>Darkside-</code> plus four characters; the password is made fresh each time). Then open <code>192.168.4.1</code> in the browser if it does not open by itself.</li>
+          <li>Pick a photo, zoom and move it into the circle, name it and upload it to a slot. You can rename or delete slots from the same page.</li>
+          <li>Back on the puck, tap DONE, then pick the image in Menu &gt; Colours.</li>
+        </ol>
+        <img src="img/wifi-upload.png" width="480" height="480" loading="lazy" alt="Wi-Fi upload screen: a QR code, open 192.168.4.1 on Darkside-1A2B, CHANNEL and DONE.">
+        <p>Notes:</p>
+        <ul>
+          <li>One phone at a time. The puck’s Wi-Fi is only on while you are on this screen. It ends on DONE, after 10 min idle, or at 10 % battery.</li>
+          <li>If the puck cannot be seen, tap CHANNEL on the puck and try again. If the phone says the network has no internet, accept staying connected.</li>
+          <li>The page darkens a band behind the number so it stays readable on any photo.</li>
+          <li>Wi-Fi turns Update mode off until the next restart.</li>
+        </ul>
+        <img src="img/image-backgrounds.png" width="480" height="480" loading="lazy" alt="Two-player counter over two uploaded image backgrounds, shown with test patterns.">
+      </section>
+      <section id="update">
+        <h2>Update mode</h2>
+        <p>Settings &gt; System &gt; UPDATE MODE. It is offered only when USB is plugged in and Wi-Fi has not run since the last start (otherwise it says “plug in USB” or “restart first”).</p>
+        <img src="img/update-mode.png" width="480" height="480" loading="lazy" alt="Update mode confirmation with a HOLD button.">
+        <ol>
+          <li>Plug the puck into your computer and open the <a href="update.html">DARKSIDE updater</a>.</li>
+          <li>On the puck, tap UPDATE MODE and <strong>hold HOLD for 0.7 s</strong>. The puck stops and waits for the updater.</li>
+          <li>Let the updater write the new version. It checks the result and then restarts the puck.</li>
+        </ol>
+        <p class="notice"><strong>Only enter Update mode when the updater is ready.</strong> The puck has no timeout in Update mode: it waits, powered, until the updater ends it. Unplugging does not end it. If you get stuck, run the updater again and use its exit.</p>
+      </section>
+      <section id="battery">
+        <h2>Battery and charging</h2>
+        <ul>
+          <li>A battery plate sits at the bottom of the counter (Settings &gt; Battery: hidden, bar, percent).</li>
+          <li>The bar is green above 30 %, amber from 11 to 30 %, red at 10 % or less. A bolt shows while charging.</li>
+          <li>At 10 % a “Plug in soon” warning appears once. Tap to dismiss. It comes back after a charge.</li>
+          <li>Near empty (about 3.3 V) the puck powers itself off.</li>
+        </ul>
+        <img src="img/battery-charging.png" width="480" height="480" loading="lazy" alt="Counter with the battery shown as 100 % and a charging bolt.">
+      </section>
+      <section id="restore">
+        <h2>Restoring the original</h2>
+        <p>Your original firmware is saved before DARKSIDE is installed. To go back, open the <a href="install.html">DARKSIDE installer</a>, choose <strong>Restore</strong>, pick your backup file and the .json saved with it, and follow the prompts. It writes your saved backup back and finishes the power-hold step the original firmware needs. When it finishes the puck switches itself off; one short press of the button starts the original software.</p>
+        <ul>
+          <li>Your saved backup (with its checksum) is on your computer. Keep it.</li>
+          <li>Restoring returns the settings stored in that backup, not your latest ones.</li>
+          <li>You can restore at any time, and install DARKSIDE again afterwards.</li>
+        </ul>
+        <p>See <a href="index.html#features">the feature overview</a> for what is different, and the <a href="index.html#disclaimer">disclaimer</a>.</p>
+      </section>
+    </main>
+    <footer>
+      <div class="footgrid">
+        <div>
+          <p>
+            <strong>Disclaimer.</strong> DARKSIDE is an unofficial community fan project, not affiliated with or endorsed by MetalFab, Lucasfilm Ltd., Disney, Fantasy Flight Games or Asmodee. Star Wars: Unlimited, Life Puck and MetalFab are trademarks of their respective owners. Use at your own risk; provided as is, with no warranty. <a href="index.html#disclaimer">Full disclaimer</a>.
+          </p>
+        </div>
+        <div>
+          <ul class="footlinks">
+            <li><a href="install.html">Install</a></li>
+            <li><a href="update.html">Update</a></li>
+            <li><a href="https://github.com/mrchristopherstewart/darkside">Source on GitHub</a></li>
+            <li><a href="LICENSE.txt">License (Apache-2.0)</a></li>
+            <li><a href="NOTICE.txt">NOTICE</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

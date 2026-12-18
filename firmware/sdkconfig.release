@@ -1,0 +1,3 @@
+# Release build overlay (tools\idf.ps1 -Release layers this on sdkconfig.defaults).
+# The explicit "is not set" line is required: the Kconfig default is y.
+# CONFIG_LIFEPUCK_DEV_BUILD is not set

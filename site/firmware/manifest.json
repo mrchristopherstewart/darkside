@@ -1,0 +1,6 @@
+{
+  "version": "1.0.0-rc2",
+  "files": [
+    { "name": "darkside.bin", "offset": "0x30000", "size": 1451744, "sha256": "2761f871c326f756ca599b3857dae362458cfd2aae70eb58701869c77af8e7fb" }
+  ]
+}

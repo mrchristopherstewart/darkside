@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <!-- Fonts are self-hosted by css/site.css (fonts/). Everything loads from this site only (esptool-js is vendored). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+    <meta name="description" content="Update DARKSIDE firmware from your browser.">
+    <title>
+      Update — DARKSIDE
+    </title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="css/site.css">
+    <link rel="stylesheet" href="css/install.css">
+  </head>
+  <body>
+    <nav>
+      <a class="brand" href="index.html">
+        DARKSIDE
+      </a>
+      <div class="navlinks">
+        <a href="install.html">
+          Install
+        </a>
+        <a href="guide.html">
+          Guide
+        </a>
+        <a href="https://github.com/mrchristopherstewart/darkside">
+          GitHub
+        </a>
+      </div>
+    </nav>
+    <main class="guide">
+      <header>
+        <p class="eyebrow">
+          Browser updater
+        </p>
+        <h1 class="install-title">
+          Update DARKSIDE
+        </h1>
+        <p class="pitch">
+          For a puck already running DARKSIDE.
+        </p>
+      </header>
+      <p class="notice warning" id="untested">
+        <strong>Tried on a real puck.</strong>
+        This updater has been run on a real puck in Chrome on Windows: the write, its check and the restart, with settings and images kept. Edge has not yet been tried on a real puck. If anything goes differently from what this page says, stop, click Copy diagnostics and send a report.
+      </p>
+      <section class="panel">
+        <div id="unsupported" class="notice warning" hidden>
+          <strong>
+            Web Serial is not available here.
+          </strong>
+          Use Chrome or Edge on a computer, then return to this page.
+        </div>
+        <h2>
+          Before connecting
+        </h2>
+        <ol class="steps">
+          <li>
+            Plug the puck into your computer with USB.
+          </li>
+          <li>
+            On the puck, open
+            <strong>
+              Settings &gt; System &gt; UPDATE MODE
+            </strong>.
+          </li>
+          <li>
+            Tap UPDATE MODE and
+            <strong>
+              hold HOLD for 0.7 s
+            </strong>. The puck should stop and wait.
+          </li>
+          <li>
+            Click Connect below, then select the DARKSIDE puck.
+          </li>
+        </ol>
+        <p class="notice">
+          Only enter Update mode when the updater is ready. It has no timeout. This updater never pulses the reset line, erases flash, writes eFuses, or writes flash outside the DARKSIDE factory partition. After a verified write it asks the puck to restart itself.
+        </p>
+        <p id="release-note" class="notice warning" hidden></p>
+        <button id="connect" class="button" type="button">
+          Connect and update
+        </button>
+        <div class="progressline">
+          <span>
+            Update progress
+          </span>
+          <span id="progress-label">
+            0%
+          </span>
+        </div>
+        <progress id="progress" max="100" value="0">
+          0%
+        </progress>
+      </section>
+      <section class="panel">
+        <h2>
+          Plain-language log
+        </h2>
+        <pre id="log" class="log" aria-live="polite">Ready. No diagnostics leave this browser.</pre>
+        <p>
+          <button id="copy" class="button" type="button">
+            Copy diagnostics
+          </button>
+        </p>
+      </section>
+      <section class="panel">
+        <h2>
+          First install
+        </h2>
+        <p>
+          For a puck that does not run DARKSIDE yet, use the <a href="install.html">browser installer</a>. It saves a full backup of the puck first.
+        </p>
+      </section>
+    </main>
+    <footer>
+      Need help using the puck?
+      <a href="guide.html">
+        Read the user guide
+      </a>.
+    </footer>
+    <script type="module" src="js/updater.js">
+    </script>
+  </body>
+</html>

@@ -1,0 +1,62 @@
+# Life Puck firmware: sdkconfig defaults (docs/FIRMWARE-DESIGN.md, PLAN R1)
+CONFIG_IDF_TARGET="esp32c3"
+
+# Flash: 4 MB, DIO, 80 MHz
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+
+# Partition table (PLAN D3)
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_OFFSET=0x8000
+
+# R1: ROM log scheme fixed at "always on", so nothing ever programs the ROM-log eFuse.
+CONFIG_BOOT_ROM_LOG_ALWAYS_ON=y
+# R1: every secure-boot, flash-encryption and ROM-download-disable option stays at its default (off).
+# Never add a CONFIG_SECURE_* line here.
+
+# Console on the native USB-Serial-JTAG port
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+CONFIG_FREERTOS_HZ=1000
+
+# Panic behaviour under JTAG: print and reboot, never park for a debugger
+CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=y
+# CONFIG_ESP_DEBUG_OCDAWARE is not set
+# CONFIG_FREERTOS_WATCHPOINT_END_OF_STACK is not set
+# CONFIG_ESP_SYSTEM_GDBSTUB_RUNTIME is not set
+CONFIG_APPTRACE_DEST_NONE=y
+# CONFIG_ESP_DEBUG_STUBS_ENABLE is not set
+
+# PHY init data comes from the app, not the phy_init partition (PLAN CURRENT STATUS item 8)
+# CONFIG_ESP_PHY_INIT_DATA_IN_PARTITION is not set
+
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# LVGL 8.4 (via its Kconfig)
+CONFIG_LV_COLOR_DEPTH_16=y
+CONFIG_LV_COLOR_16_SWAP=y
+CONFIG_LV_MEM_CUSTOM=y
+CONFIG_LV_DISP_DEF_REFR_PERIOD=20
+CONFIG_LV_INDEV_DEF_READ_PERIOD=10
+# Fonts: Montserrat 14 only, for the LV_SYMBOL_* icons (the Rajdhani fonts' fallback). Phase 3 removed 28 and 48:
+# the life numbers are lp_digits and the UI text Rajdhani, generated into main/fonts (docs/UX-SPEC.md 4.2, 6).
+CONFIG_LV_FONT_MONTSERRAT_14=y
+CONFIG_LV_FONT_DEFAULT_MONTSERRAT_14=y
+
+# CST816S: skip the driver's chip-ID read at init. With no reset pin the controller may be
+# asleep after a CPU reset and NACK; touch.c reads the IDs itself (0xA7, 0xA9) once it answers.
+CONFIG_ESP_LCD_TOUCH_CST816S_DISABLE_READ_ID=y
+
+# Phase 4 (docs/PHASE4-BUILD.md). The Wi-Fi driver keeps nothing in NVS (PHASE4-CARRYFORWARDS item 21: no stored
+# mode, SSID or password; wifi_mode.c also sets nvs_enable = 0 and WIFI_STORAGE_RAM). PHY calibration ("phy") stays.
+CONFIG_ESP_WIFI_NVS_ENABLED=n
+# Phone browsers send 600-900 B of request headers; the default 512 B buffer would answer 431.
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+# Carry-forward 1: LVGL's blend, fill and letter loops in IRAM (about 12 KB less heap), for A13 headroom with an image
+# background (the image's pixels stream through the same 16 KB flash cache).
+CONFIG_LV_ATTRIBUTE_FAST_MEM_USE_IRAM=y
+# Dwight's gate, finding 3: LVGL asserts (e.g. a failed allocation) abort() and reboot instead of spinning
+# (main/lp_lv_assert.h; the path is relative to LVGL's src/misc/lv_assert.h).
+CONFIG_LV_ASSERT_HANDLER_INCLUDE="../../../../main/lp_lv_assert.h"

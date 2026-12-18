@@ -1,0 +1,25 @@
+# ESP-IDF build outputs and generated configuration (firmware/.gitignore has the same)
+firmware/build/
+firmware/build-release/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/test/host/*.exe
+firmware/test/sim/build/
+
+# Local tooling
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Backups the installer saves (they hold a puck's MAC and settings): never commit one
+darkside-backup-*.bin
+darkside-backup-*.json
