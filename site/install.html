@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <!-- Fonts are self-hosted by css/site.css (fonts/). Everything loads from this site only. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+    <!-- Fonts are self-hosted by css/site.css (fonts/). Scripts load from this site, plus GoatCounter and (after Accept) Google Analytics, as the CSP lists. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com https://gc.zgo.at; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://darkside.goatcounter.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://darkside.goatcounter.com; base-uri 'none'; form-action 'none'; object-src 'none'">
     <meta name="description" content="Install DARKSIDE on a Life Puck from your browser, with a full backup first, and restore that backup later.">
     <title>
       Install — DARKSIDE
@@ -265,7 +265,11 @@
       <a href="guide.html">
         Read the user guide
       </a>.
+      <a href="index.html#privacy">Privacy</a> ·
+      <a href="#" data-cookie-settings>Cookie settings</a>
     </footer>
+    <script src="js/analytics-config.js"></script>
+    <script src="js/analytics.js"></script>
     <script type="module" src="js/install/app.js"></script>
   </body>
 </html>

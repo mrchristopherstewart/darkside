@@ -267,6 +267,7 @@ const ui = {
             `${notReset}The puck should now restart into DARKSIDE by itself. This first start should not show the boot splash; it only ` +
             `shows after a real power-on. ${untested}If the screen is still dark after about ten seconds, click Screen still dark? ` +
             "before you unplug anything: the puck may still be waiting with its power held on. Keep your backup file safe.");
+          if (!d.recovered) try { window.darksideAnalytics?.event("install_verified"); } catch {}
           if (!d.recovered) showFacts([["Version", d.version ?? ""], ["Settings", d.settings === "kept" ? "kept" : "fresh (defaults)"], ["Backup", d.backup ?? ""]]);
         }
         if (d.reset !== "off") offerRecovery(d.mode, d.mac, d.recovered ? lastRun?.runMode : d.mode);

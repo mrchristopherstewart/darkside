@@ -299,6 +299,10 @@
           <summary>How do I get updates?</summary>
           <p>Plug the puck into your computer and open the <a href="update.html">browser updater</a> first. Then, on the puck, open Settings &gt; System &gt; Update mode and hold to confirm: the puck waits for the updater, which writes the new version and restarts it. The updater rewrites only the DARKSIDE app, not your settings or images.</p>
         </details>
+        <details id="privacy">
+          <summary>What does this site collect?</summary>
+          <p>Visits are counted with GoatCounter, which sets no cookies and stores no personal data: it records the page, the referring site, the browser and screen size, and the country. Google Analytics runs only if you click Accept in the cookie banner; it sets cookies and records page views, how far you scroll, rough location and device type, with Google signals and ad personalisation turned off. When an install or update finishes, the installer and updater send one event with only its name (install_verified or update_verified). Nothing about your puck is ever sent: no MAC address, no file names, no versions, no log text. Google Analytics' automatic tracking of outbound links, downloads, forms and site search is turned off. To change your choice, use Cookie settings at the bottom of any page; to remove Google Analytics cookies already set, clear this site's cookies in your browser.</p>
+        </details>
       </section>
     </main>
     <footer>
@@ -320,6 +324,8 @@
             <li><a href="LICENSE.txt">License (Apache-2.0)</a></li>
             <li><a href="NOTICE.txt">NOTICE</a></li>
             <li><a href="#disclaimer">Disclaimer</a></li>
+            <li><a href="#privacy">Privacy</a></li>
+            <li><a href="#" data-cookie-settings>Cookie settings</a></li>
           </ul>
           <p style="margin-top:14px">
             Fonts: <a href="fonts/OFL-chakrapetch.txt">Chakra Petch</a>, <a href="fonts/OFL-jetbrainsmono.txt">JetBrains Mono</a> and <a href="fonts/OFL-michroma.txt">Michroma</a>, each under the SIL Open Font License 1.1.
@@ -347,5 +353,7 @@
         btn.addEventListener('click', function () { set(!btn.dataset.playing); });
       })();
     </script>
+    <script src="js/analytics-config.js" defer></script>
+    <script src="js/analytics.js" defer></script>
   </body>
 </html>

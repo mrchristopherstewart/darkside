@@ -614,6 +614,9 @@ test("static: only guard-install.js reaches the loader's write paths; no erase o
   for (const page of ["install.html", "update.html"]) {
     const html = readFileSync(join(web, page), "utf8");
     assert.match(html, /http-equiv="Content-Security-Policy"[^>]*script-src 'self'/, `${page} CSP`);
+    const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/)[1];
+    assert.equal(csp, EXPECTED_CSP, `${page}: CSP is exactly the agreed analytics policy`);
+    assert.doesNotMatch(html, /unsafe-eval/, `${page}: no unsafe-eval`);
     assert.match(html, /http-equiv="Content-Security-Policy"[^>]*style-src 'self'; font-src 'self';/, `${page} CSP: styles and fonts from this site only`);
     assert.doesNotMatch(html, /googleapis|gstatic|unsafe-inline|style="/, `${page}: no remote fonts, no inline styles`);
     assert.match(html, /id="untested"[^>]*>\s*<strong>Tried on a real puck\.<\/strong>/, `${page} hardware-test notice`);
@@ -1644,4 +1647,127 @@ test("report: MACs (any form), backup names and paths (with spaces) are masked; 
   const longBody = new URL(longUrl).searchParams.get("body");
   assert.match(longBody, /Copy log/);
   assert.match(longBody, /line 2999/, "the newest lines are kept");
+});
+
+// ---------- analytics (GA4 after consent, GoatCounter always; owner decision 2026-12-18) ----------
+import vm from "node:vm";
+
+const GC_HOST = "https://darkside.goatcounter.com";
+const GTM = "https://www.googletagmanager.com";
+const EXPECTED_CSP = "default-src 'none'; " +
+  `script-src 'self' ${GTM} https://gc.zgo.at; style-src 'self'; font-src 'self'; ` +
+  `img-src 'self' data: ${GTM} https://*.google-analytics.com ${GC_HOST}; ` +
+  `connect-src 'self' ${GTM} https://*.google-analytics.com https://*.analytics.google.com ${GC_HOST}; ` +
+  "base-uri 'none'; form-action 'none'; object-src 'none'";
+
+function fakePage(stored, { throwingStorage = false } = {}) {
+  const scripts = [];
+  const nodes = [];
+  const settings = [];
+  const mk = (tag) => {
+    const e = { tag, attrs: {}, children: [], listeners: {}, hidden: false,
+      setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k] ?? null; },
+      appendChild(c) { this.children.push(c); return c; },
+      addEventListener(t, fn) { this.listeners[t] = fn; } };
+    nodes.push(e);
+    return e;
+  };
+  const store = new Map(stored ? [["darkside-analytics-consent", stored]] : []);
+  const localStorage = throwingStorage
+    ? { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } }
+    : { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) };
+  const link = mk("a");
+  settings.push(link);
+  const document = {
+    head: { appendChild(s) { scripts.push(s); } },
+    body: mk("body"),
+    createElement: mk,
+    querySelectorAll: (q) => (q === "[data-cookie-settings]" ? settings : []),
+  };
+  const window = { document, localStorage, DARKSIDE_ANALYTICS: { gaMeasurementId: "G-TEST", goatCounterCode: "test" } };
+  vm.runInNewContext(readFileSync(join(web, "js", "analytics.js"), "utf8"), { window, encodeURIComponent, Date });
+  const google = () => scripts.filter((s) => /google/.test(s.src));
+  const button = (cls) => nodes.find((n) => n.tag === "button" && n.className === cls);
+  return { window, scripts, google, button, store, link, banner: () => nodes.find((n) => n.className === "consent") };
+}
+
+test("analytics: no request to Google before Accept; Decline never loads it; GoatCounter loads with SRI", () => {
+  const p = fakePage(null);
+  assert.equal(p.google().length, 0, "no gtag before a choice");
+  assert.equal(p.window.dataLayer, undefined, "no dataLayer before a choice");
+  assert.equal(p.banner().hidden, false, "banner shown on first visit");
+  const gc = p.scripts.find((s) => /gc\.zgo\.at/.test(s.src));
+  assert.equal(gc.src, "https://gc.zgo.at/count.v4.js");
+  assert.match(gc.attrs.integrity, /^sha384-[A-Za-z0-9+/]{64}$/);
+  assert.equal(gc.attrs.crossorigin, "anonymous");
+  assert.equal(gc.attrs["data-goatcounter"], "https://test.goatcounter.com/count");
+  p.button("consent-decline").listeners.click();
+  assert.equal(p.google().length, 0, "decline: still no gtag");
+  assert.equal(p.store.get("darkside-analytics-consent"), "denied");
+  assert.equal(p.banner().hidden, true);
+  p.link.listeners.click({ preventDefault() {} });
+  assert.equal(p.banner().hidden, false, "Cookie settings reopens the banner");
+  p.button("consent-accept").listeners.click();
+  assert.equal(p.google().length, 1, "accept: gtag injected once");
+  assert.equal(p.google()[0].src, `${GTM}/gtag/js?id=G-TEST`);
+  const config = JSON.parse(JSON.stringify(Array.from(p.window.dataLayer.find((a) => a[0] === "config"))));
+  assert.deepEqual(config, ["config", "G-TEST", { allow_google_signals: false, allow_ad_personalization_signals: false }]);
+  assert.equal(fakePage("denied").google().length, 0, "a stored decline never loads gtag");
+  assert.equal(fakePage("denied").banner(), undefined, "and shows no banner");
+  assert.equal(fakePage("granted").google().length, 1, "a stored accept loads gtag without the banner");
+  assert.equal(fakePage(null, { throwingStorage: true }).google().length, 0, "blocked storage: no gtag, page still runs");
+});
+
+test("analytics: event() never throws, sends only known names, and nothing but the name", () => {
+  const p = fakePage("granted");
+  const gcCalls = [];
+  p.window.goatcounter.count = (o) => gcCalls.push(o);
+  p.window.darksideAnalytics.event("install_verified");
+  p.window.darksideAnalytics.event("not_an_event");
+  for (const n of ["toString", "constructor", "__proto__", "hasOwnProperty"]) p.window.darksideAnalytics.event(n);
+  assert.deepEqual(JSON.parse(JSON.stringify(gcCalls)), [{ path: "install_verified", title: "install_verified", event: true }]);
+  assert.deepEqual(Array.from(p.window.dataLayer.at(-1)), ["event", "install_verified"]);
+  const q = fakePage(null);
+  q.window.goatcounter.count = () => { throw new Error("network"); };
+  q.window.gtag = () => { throw new Error("boom"); };
+  assert.doesNotThrow(() => q.window.darksideAnalytics.event("update_verified"));
+  assert.equal(q.window.dataLayer, undefined, "no consent: no GA event");
+  delete q.window.darksideAnalytics.event; // the call sites tolerate a missing module too
+  assert.doesNotThrow(() => { try { q.window.darksideAnalytics?.event?.("update_verified"); } catch {} });
+});
+
+test("analytics: accept, decline, then accept again re-enables GA without a second gtag", () => {
+  const p = fakePage(null);
+  p.button("consent-accept").listeners.click();
+  assert.equal(p.google().length, 1);
+  p.link.listeners.click({ preventDefault() {} });
+  p.button("consent-decline").listeners.click();
+  assert.equal(p.window["ga-disable-G-TEST"], true, "decline after accept disables GA");
+  p.link.listeners.click({ preventDefault() {} });
+  p.button("consent-accept").listeners.click();
+  assert.equal(p.window["ga-disable-G-TEST"], false, "re-accept clears the disable flag");
+  assert.equal(p.google().length, 1, "gtag still injected only once");
+});
+
+test("static: analytics wiring on every page, call sites carry no device data, placeholders in one file", () => {
+  for (const page of ["index.html", "guide.html", "install.html", "update.html", "404.html"]) {
+    const html = readFileSync(join(web, page), "utf8");
+    assert.match(html, /<script src="\/?js\/analytics-config\.js"( defer)?><\/script>\s*<script src="\/?js\/analytics\.js"( defer)?><\/script>/, `${page} loads analytics`);
+    assert.match(html, /data-cookie-settings/, `${page}: Cookie settings link`);
+    assert.match(html, /#privacy"/, `${page}: privacy link`);
+    assert.doesNotMatch(html, /<script[^>]+src="[^"]*(googletagmanager|gtag|zgo\.at)/, `${page}: gtag/GoatCounter never a <script src> in HTML`);
+    assert.doesNotMatch(html, /G-ZPG3L0KNWV/, `${page}: GA id lives only in analytics-config.js`);
+  }
+  const lines = [
+    ...readFileSync(join(web, "js", "install", "app.js"), "utf8").split("\n"),
+    ...readFileSync(join(web, "js", "updater.js"), "utf8").split("\n"),
+  ].filter((l) => /darksideAnalytics/.test(l));
+  assert.deepEqual(lines.map((l) => l.match(/event\(([^)]*)\)/)[1]), ['"install_verified"', '"update_verified"']);
+  for (const l of lines) {
+    assert.match(l, /try \{ window\.darksideAnalytics\?\.event\("(install|update)_verified"\); \} catch \{\}/);
+    assert.doesNotMatch(l.slice(l.indexOf("try {")), /mac|\bd\.|version|sha|md5|name|log|file/i, "no device data in an analytics call");
+  }
+  const js = readFileSync(join(web, "js", "analytics.js"), "utf8");
+  assert.doesNotMatch(js, /PLACEHOLDER/, "placeholders only in analytics-config.js");
+  assert.match(readFileSync(join(web, "index.html"), "utf8"), /id="privacy"[\s\S]*Nothing about your puck is ever sent/);
 });

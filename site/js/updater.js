@@ -231,6 +231,7 @@ async function run() {
       log("The connection closed, which is expected if the puck is restarting.");
     }
     setProgress(100);
+    try { window.darksideAnalytics?.event("update_verified"); } catch {}
     log("Update written and verified. The puck should be restarting now. Please watch it, and if anything goes differently, report it (Copy diagnostics).");
   } catch (error) {
     log(`Stopped: ${error.message || error}`);

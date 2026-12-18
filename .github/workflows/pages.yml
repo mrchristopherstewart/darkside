@@ -38,7 +38,7 @@ jobs:
           # Fail rather than publish a placeholder or a test file.
           test ! -e _site/tests
           test -s _site/firmware/darkside.bin
-          if grep -rlE 'DOMAIN\.example|OWNER/' _site; then
+          if grep -rlE 'DOMAIN\.example|OWNER/|G-PLACEHOLDER|GOATCOUNTER-PLACEHOLDER' _site; then
             echo "placeholder found in the deploy set"; exit 1
           fi
           # The firmware must match its manifest, or the installer and updater would refuse it.

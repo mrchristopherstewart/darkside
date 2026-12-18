@@ -40,6 +40,12 @@
       a.button.primary:hover { background: #ffd6a3; color: #05060a; }
       a:focus-visible { outline: 3px solid #ffc27a; outline-offset: 3px; }
       .small { margin-top: 28px; color: #b8b3bf; font-size: 14px; }
+      .consent { position: fixed; right: 16px; bottom: 16px; left: 16px; max-width: 640px; margin: 0 auto; padding: 16px 18px; border: 1px solid #2a2638; border-radius: 12px; background: #0b0c14; color: #b8b3bf; font-size: 14px; text-align: left; }
+      .consent[hidden] { display: none; }
+      .consent p { margin: 0 0 12px; }
+      .consent-buttons { display: flex; gap: 10px; }
+      .consent button { padding: 6px 16px; border: 1px solid #ffc27a; border-radius: 999px; background: transparent; color: #ffc27a; font: 600 14px "Chakra Petch", sans-serif; cursor: pointer; }
+      .consent .consent-accept { background: #ffc27a; color: #05060a; }
     </style>
   </head>
   <body>
@@ -53,7 +59,9 @@
         <a class="button" href="/install.html">Install</a>
         <a class="button" href="/guide.html">User guide</a>
       </div>
-      <p class="small">DARKSIDE: free, unofficial community firmware for the MetalFab Life Puck.</p>
+      <p class="small">DARKSIDE: free, unofficial community firmware for the MetalFab Life Puck. <a href="/index.html#privacy">Privacy</a> · <a href="#" data-cookie-settings>Cookie settings</a></p>
     </main>
+    <script src="/js/analytics-config.js" defer></script>
+    <script src="/js/analytics.js" defer></script>
   </body>
 </html>

@@ -763,3 +763,38 @@ progress {
 
 /* main takes focus from the skip link (tabindex="-1"); no ring around the whole page */
 main:focus { outline: none; }
+
+/* ---------- cookie choice (js/analytics.js) ---------- */
+
+.consent {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 50;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #0b0c14;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: left;
+}
+
+.consent[hidden] { display: none; }
+.consent p { margin: 0 0 12px; }
+.consent-buttons { display: flex; gap: 10px; }
+
+.consent button {
+  padding: 6px 16px;
+  border: 1px solid var(--warm);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--warm);
+  font: 600 14px "Chakra Petch", sans-serif;
+  cursor: pointer;
+}
+
+.consent .consent-accept { background: var(--warm); color: #05060a; }

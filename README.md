@@ -49,6 +49,21 @@ backup of the current state first, then writes your saved backup back from 0x800
 original firmware. The puck then switches itself off; one short press brings the original software up. Keep your
 backup file safe.
 
+## Website analytics
+
+The website counts visits with [GoatCounter](https://www.goatcounter.com/) on every page (no cookies, no
+personal data). [Google Analytics 4](https://marketingplatform.google.com/about/analytics/) runs only after a
+visitor clicks **Accept** in the cookie banner, with Google signals and ad personalisation off and its automatic
+outbound-link, download, form and site-search tracking off. The installer and updater send one event each,
+`install_verified` or `update_verified`, with only that name: nothing about the puck (no MAC address, file
+names, versions or log text) is ever sent.
+
+- Hosts: `gc.zgo.at` (GoatCounter script, version-pinned with SRI), `darkside.goatcounter.com` (counts),
+  `www.googletagmanager.com` (gtag.js, after Accept), `*.google-analytics.com` and `*.analytics.google.com`
+  (GA collection, after Accept). install.html and update.html list exactly these in their Content-Security-Policy.
+- **Forks:** `site/js/analytics-config.js` holds this site's IDs. Change them to your own, or set them to `""` to
+  switch analytics off, and change the GoatCounter host in the CSP of `site/install.html` and `site/update.html`.
+
 ## Build from source
 
 The firmware is an ESP-IDF project in [`firmware/`](firmware/). It needs **ESP-IDF v5.4.4** with its tools installed;
