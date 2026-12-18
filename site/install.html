@@ -5,11 +5,52 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <!-- Fonts are self-hosted by css/site.css (fonts/). Scripts load from this site, plus GoatCounter and (after Accept) Google Analytics, as the CSP lists. -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com https://gc.zgo.at; style-src 'self'; font-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://darkside.goatcounter.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://darkside.goatcounter.com; base-uri 'none'; form-action 'none'; object-src 'none'">
-    <meta name="description" content="Install DARKSIDE on a Life Puck from your browser, with a full backup first, and restore that backup later.">
-    <title>
-      Install — DARKSIDE
-    </title>
-    <link rel="icon" href="favicon.svg">
+    <meta name="description" content="Install free Star Wars: Unlimited life counter firmware on your Life Puck from Chrome or Edge, with your original firmware backed up first.">
+    <title>Install Life Puck firmware from your browser | DARKSIDE</title>
+    <link rel="canonical" href="https://darkside.mrchrisstewart.com/install.html">
+    <meta name="theme-color" content="#05060A">
+    <meta name="color-scheme" content="dark">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="DARKSIDE">
+    <meta property="og:locale" content="en_GB">
+    <meta property="og:title" content="Install DARKSIDE on your Life Puck from your browser">
+    <meta property="og:description" content="Install free Star Wars: Unlimited life counter firmware on your Life Puck from Chrome or Edge, with your original firmware backed up first.">
+    <meta property="og:url" content="https://darkside.mrchrisstewart.com/install.html">
+    <meta property="og:image" content="https://darkside.mrchrisstewart.com/img/og-card.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="DARKSIDE emblem and wordmark beside a Life Puck showing a two-player life count and the DARKSIDE menu.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Install DARKSIDE on your Life Puck from your browser">
+    <meta name="twitter:description" content="Install free Star Wars: Unlimited life counter firmware on your Life Puck from Chrome or Edge, with your original firmware backed up first.">
+    <meta name="twitter:image" content="https://darkside.mrchrisstewart.com/img/og-card.png">
+    <meta name="twitter:image:alt" content="DARKSIDE emblem and wordmark beside a Life Puck showing a two-player life count and the DARKSIDE menu.">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "Install DARKSIDE on a Life Puck from your browser",
+        "description": "Back up the Life Puck's original firmware and install DARKSIDE from Chrome or Edge on Windows, Linux or ChromeOS.",
+        "totalTime": "PT10M",
+        "tool": [
+          { "@type": "HowToTool", "name": "MetalFab Life Puck, charged" },
+          { "@type": "HowToTool", "name": "USB-C cable that carries data" },
+          { "@type": "HowToTool", "name": "Computer with Chrome or Edge on Windows, Linux or ChromeOS" }
+        ],
+        "step": [
+          { "@type": "HowToStep", "position": 1, "name": "Choose the puck", "text": "Plug it in, turn it on, press Start and pick it from the list." },
+          { "@type": "HowToStep", "position": 2, "name": "Press and hold the power button", "text": "Keep holding it. The screen may go dark. That is expected." },
+          { "@type": "HowToStep", "position": 3, "name": "Let go when the page says so", "text": "The page should take over the power first, then tell you to release." },
+          { "@type": "HowToStep", "position": 4, "name": "Back up", "text": "The page reads all 4 MB of the puck and checks every 64 KB piece." },
+          { "@type": "HowToStep", "position": 5, "name": "Save the backup", "text": "You choose where it goes. The page reads the saved file back and checks it before anything is written." },
+          { "@type": "HowToStep", "position": 6, "name": "Install", "text": "The page writes the partition table, the settings area if needed, and the DARKSIDE app, and checks each one." },
+          { "@type": "HowToStep", "position": 7, "name": "Restart", "text": "The puck should restart on its own." }
+        ]
+      }
+    </script>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="css/site.css">
     <link rel="stylesheet" href="css/install.css">
   </head>
