@@ -33,23 +33,24 @@
     <link rel="stylesheet" href="css/install.css">
   </head>
   <body>
-    <nav>
-      <a class="brand" href="index.html">
-        DARKSIDE
-      </a>
-      <div class="navlinks">
-        <a href="install.html">
-          Install
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+      <nav aria-label="Main">
+        <a class="brand" href="index.html" aria-label="DARKSIDE home">
+          <img src="img/emblem.svg" alt="" width="28" height="28">
+          DARKSIDE
         </a>
-        <a href="guide.html">
-          Guide
-        </a>
-        <a href="https://github.com/mrchristopherstewart/darkside">
-          GitHub
-        </a>
-      </div>
-    </nav>
-    <main class="guide">
+        <div class="navlinks">
+          <a href="install.html">Install</a>
+          <a href="update.html" aria-current="page">Update</a>
+          <a href="guide.html">Guide</a>
+          <a href="index.html#features">Features</a>
+          <a href="index.html#faq">FAQ</a>
+          <a href="https://github.com/mrchristopherstewart/darkside">GitHub</a>
+        </div>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1" class="guide">
       <header>
         <p class="eyebrow">
           Browser updater
@@ -135,13 +136,33 @@
       </section>
     </main>
     <footer>
-      Need help using the puck?
-      <a href="guide.html">
-        Read the user guide
-      </a>.
-      <a href="index.html#privacy">Privacy</a> ·
-      <a href="#" data-cookie-settings>Cookie settings</a> ·
-      <a href="https://github.com/mrchristopherstewart/darkside/issues/new/choose">Feedback</a>
+      <div class="footgrid">
+        <div id="disclaimer">
+          <p>
+            <strong>Disclaimer.</strong> DARKSIDE is an unofficial community fan project, not affiliated with or endorsed by MetalFab, Lucasfilm Ltd., Disney, Fantasy Flight Games or Asmodee. Star Wars: Unlimited, Life Puck and MetalFab are trademarks of their respective owners.
+          </p>
+          <p>
+            Use at your own risk. DARKSIDE is provided as is, with no warranty of any kind. Installing it replaces the software on your puck and may void any warranty. Keep the backup the installer makes. The authors are not liable for any damage or loss.
+          </p>
+        </div>
+        <div>
+          <ul class="footlinks">
+            <li><a href="install.html">Install</a></li>
+            <li><a href="update.html">Update</a></li>
+            <li><a href="guide.html">User guide</a></li>
+            <li><a href="index.html#faq">FAQ</a></li>
+            <li><a href="https://github.com/mrchristopherstewart/darkside">Source on GitHub</a></li>
+            <li><a href="LICENSE.txt">License (Apache-2.0)</a></li>
+            <li><a href="NOTICE.txt">NOTICE</a></li>
+            <li><a href="index.html#privacy">Privacy</a></li>
+            <li><a href="#" data-cookie-settings>Cookie settings</a></li>
+            <li><a href="https://github.com/mrchristopherstewart/darkside/issues/new/choose">Feedback</a></li>
+          </ul>
+          <p class="fonts">
+            Fonts: <a href="fonts/OFL-chakrapetch.txt">Chakra Petch</a>, <a href="fonts/OFL-jetbrainsmono.txt">JetBrains Mono</a> and <a href="fonts/OFL-michroma.txt">Michroma</a>, each under the SIL Open Font License 1.1.
+          </p>
+        </div>
+      </div>
     </footer>
     <script src="js/analytics-config.js"></script>
     <script src="js/analytics.js"></script>

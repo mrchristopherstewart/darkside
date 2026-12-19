@@ -46,7 +46,6 @@
   --warm: #ffc27a;
   --violet: #8b7cff;
   --violet-text: #b4aaff;
-  --glass: rgba(21, 22, 32, 0.74);
   --line: rgba(239, 228, 210, 0.18);
   color-scheme: dark;
 }
@@ -58,12 +57,16 @@
 html {
   background: var(--void);
   scroll-behavior: smooth;
-  scroll-padding-top: 16px;
+  scroll-padding-top: 84px;
 }
 
 body {
   margin: 0;
-  background: radial-gradient(circle at 70% 0, #18132b 0, transparent 27rem) no-repeat, var(--void);
+  /* Depth without clutter: two soft glows behind the page (not fixed, so phones don't repaint them on scroll). */
+  background:
+    radial-gradient(56rem 34rem at 88% -6rem, #2b1f5299, transparent 70%) no-repeat,
+    radial-gradient(40rem 28rem at -8% 18rem, #ffc27a0f, transparent 70%) no-repeat,
+    var(--void);
   color: var(--ink);
   font: 16px/1.55 "Chakra Petch", system-ui, sans-serif;
 }
@@ -152,6 +155,67 @@ nav {
 
 .navlinks a[aria-current="page"] {
   color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--warm);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+}
+
+/* One menu on every page. Install is the one action, so it gets the pill (matched by href: no class needed). */
+.navlinks a[href="install.html"] {
+  padding: 3px 14px;
+  border: 1px solid var(--warm);
+  border-radius: 999px;
+}
+
+.navlinks a[href="install.html"]:hover {
+  background: #ffc27a1f;
+  text-decoration: none;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--line);
+  background: rgba(8, 9, 16, 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Glass, used sparingly (the top bar and the closing call to action). Text on it stays on a dark tint, so
+   contrast holds whatever is behind. Solid where blur isn't supported or less transparency is asked for. */
+.glass {
+  border: 1px solid #ffffff1f;
+  border-radius: 24px;
+  background: rgba(24, 22, 40, 0.58);
+  box-shadow: inset 0 1px #ffffff1a, 0 30px 70px #0008;
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar { background: #090a12; }
+  .glass { background: #171628; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .topbar,
+  .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .topbar { background: #090a12; }
+  .glass { background: #171628; }
+}
+
+.topbar nav {
+  padding: 12px 0;
+}
+
+.page-title {
+  font-size: clamp(30px, 6vw, 52px);
 }
 
 main {
@@ -369,9 +433,9 @@ h3 {
 .card {
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: var(--glass);
-  box-shadow: inset 0 1px #ffffff0a, 0 18px 45px #0005;
-  backdrop-filter: blur(16px);
+  /* Solid cards (no blur): the blur is kept for the top bar and the closing panel only. */
+  background: linear-gradient(180deg, #171826f2, #10111bf2);
+  box-shadow: inset 0 1px #ffffff12, 0 18px 45px #0006;
 }
 
 .panel {
@@ -439,6 +503,176 @@ h3 {
   height: 9px;
   border-radius: 50%;
   background: var(--violet);
+  content: "";
+}
+
+/* ---------- home page bands ---------- */
+
+/* Each home-page section is a band: a rule above it, room around it, and every other one a shade lighter
+   (full-bleed through box-shadow and clip-path, so the markup stays inside main). */
+.band {
+  position: relative;
+  margin: 0;
+  padding: 76px 0;
+}
+
+/* A hairline that fades out at both ends separates the bands. */
+.band::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #efe4d238 18%, #efe4d238 82%, transparent);
+  content: "";
+}
+
+.band.alt {
+  background: #0d0e1a;
+  box-shadow: 0 0 0 100vmax #0d0e1a;
+  clip-path: inset(0 -100vmax);
+}
+
+.band > .eyebrow {
+  margin: 0 0 10px;
+}
+
+.band h2 {
+  max-width: 820px;
+}
+
+.band .ctas {
+  margin-top: 30px;
+}
+
+/* ---------- feature cards with screens ---------- */
+
+.feats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.feat {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+  padding: 22px;
+}
+
+.feat img {
+  width: 150px;
+  height: 150px;
+  border: 5px solid #1d1e26;
+  border-radius: 50%;
+  background: #111;
+  box-shadow: 0 0 0 1px var(--line), 0 10px 26px #0007;
+}
+
+.feat h3 {
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.feat p {
+  margin: 0;
+}
+
+.feats .feat:nth-child(3n + 1) h3 { color: var(--warm); }
+.feats .feat:nth-child(3n + 2) h3 { color: var(--violet-text); }
+.feats .feat:nth-child(3n) h3 { color: #fffdf7; }
+
+.alsolist {
+  margin-top: 34px;
+}
+
+/* The round screens get a faint violet halo, like the puck's own glow. */
+.feat img,
+.shot img {
+  box-shadow: 0 0 0 1px var(--line), 0 0 34px #8b7cff2e, 0 10px 26px #0007;
+}
+
+.demo {
+  position: relative;
+}
+
+.demo::before {
+  position: absolute;
+  inset: 6% 2% 18%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #8b7cff38, transparent);
+  content: "";
+}
+
+/* The closing call to action: one glass panel over a glow, centred. */
+.final-cta {
+  overflow: hidden;
+}
+
+.final-cta::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: min(900px, 120%);
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #8b7cff40, #ffc27a14 60%, transparent);
+  transform: translate(-50%, -50%);
+  content: "";
+}
+
+.cta-glass {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(26px, 5vw, 48px);
+  text-align: center;
+}
+
+.cta-glass .intro {
+  margin: 0 auto 24px;
+}
+
+.cta-glass .ctas {
+  justify-content: center;
+  margin: 0;
+}
+
+/* ---------- comparison table ---------- */
+
+.compare th:first-child {
+  width: 22%;
+}
+
+.compare th:nth-child(2) {
+  width: 36%;
+}
+
+.compare .group th {
+  padding-top: 22px;
+  background: transparent;
+  color: var(--warm);
+  font: 600 12px "JetBrains Mono", monospace;
+  letter-spacing: 0.12em;
+}
+
+.compare td.no {
+  color: var(--muted);
+}
+
+.compare td.yes {
+  color: #fff;
+}
+
+.compare td.yes::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 8px 1px 0;
+  border-radius: 50%;
+  background: #4ade80;
   content: "";
 }
 
@@ -685,11 +919,66 @@ progress {
 .guide img {
   display: block;
   width: 100%;
-  max-width: 300px;
-  margin: 14px 0;
+  max-width: 240px;
+  margin: 14px auto;
   border: 6px solid #1d1e26;
   border-radius: 50%;
   box-shadow: 0 0 0 1px var(--line);
+}
+
+/* The user guide: wider, each section ruled off, and each screen beside the text it shows. */
+.guide.manual {
+  max-width: 980px;
+}
+
+.manual > section {
+  margin: 0;
+  padding: 44px 0 20px;
+  border-top: 1px solid var(--line);
+}
+
+.manual > header {
+  padding-bottom: 36px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 18px 40px;
+  align-items: center;
+  margin: 8px 0 22px;
+}
+
+.pair > :first-child > :first-child {
+  margin-top: 0;
+}
+
+.pair .screen {
+  margin: 0;
+}
+
+.pair .screen img {
+  margin: 0 auto;
+}
+
+.screen figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.screenrow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px 34px;
+  margin: 8px 0 22px;
+}
+
+.screenrow .screen {
+  width: 240px;
+  margin: 0;
 }
 
 .guide li {
@@ -738,12 +1027,93 @@ progress {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .feats {
+    grid-template-columns: 1fr;
+  }
+
+  .pair {
+    grid-template-columns: 1fr;
+  }
+
+  .pair .screen {
+    justify-self: center;
+    width: min(240px, 100%);
+  }
+
   .footgrid {
     grid-template-columns: 1fr;
   }
 }
 
+/* Phones: the comparison table becomes one card per row, each cell labelled from data-label. */
+@media (max-width: 640px) {
+  .compare thead {
+    display: none;
+  }
+
+  .compare,
+  .compare tbody,
+  .compare tr,
+  .compare th,
+  .compare td {
+    display: block;
+    width: auto !important;
+  }
+
+  .compare tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .compare td,
+  .compare th {
+    padding: 3px 0;
+    border: 0;
+    font-size: 14px;
+  }
+
+  .compare td[data-label]::before {
+    display: block;
+    color: var(--muted);
+    font: 600 11px "JetBrains Mono", monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    content: attr(data-label);
+  }
+
+  /* the green dot becomes the label (both are ::before) */
+  .compare td.yes::before {
+    display: block;
+    width: auto;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+    background: none;
+    color: #4ade80;
+  }
+
+  .compare td.yes {
+    padding-left: 0;
+  }
+
+  .compare .group {
+    border-bottom: 0;
+  }
+
+  .band {
+    padding: 56px 0;
+  }
+}
+
 @media (max-width: 480px) {
+  html {
+    scroll-padding-top: 16px;
+  }
+
+  .topbar {
+    position: static;
+  }
+
   nav {
     flex-direction: column;
     align-items: flex-start;
@@ -751,7 +1121,24 @@ progress {
   }
 
   .navlinks {
-    gap: 6px 14px;
+    flex-wrap: nowrap;
+    gap: 11px;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .navlinks a {
+    flex: none;
+    font-size: 14px;
+  }
+
+  .feat {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .feat img {
+    justify-self: center;
   }
 
   .hero {
@@ -829,3 +1216,7 @@ main:focus { outline: none; }
 }
 
 .consent .consent-accept { background: var(--warm); color: #05060a; }
+
+footer .fonts {
+  margin-top: 14px;
+}

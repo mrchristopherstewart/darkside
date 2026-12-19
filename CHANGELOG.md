@@ -24,6 +24,10 @@ The firmware version and the website are tracked together: website-only changes 
 - The updater allows Firefox: an update was run on a real puck in Firefox 152 on Windows. Other browser engines
   stay refused.
 - The Mac FAQ now invites Mac owners to help test. Chrome and Edge on macOS stay blocked in the installer.
+- Site: one menu on every main page, a banded home page, and a comparison table built from the stock firmware notes.
+- Site: feature images are real DARKSIDE screens from the firmware's own simulator, including a two-colour 2P view
+  and a single player over a picture.
+- Site: the user guide lays each screen beside the text it explains, and adds a Base HP section.
 
 ## [1.0.0-rc2] - 2026-12-18
 
