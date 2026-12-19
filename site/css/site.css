@@ -707,10 +707,6 @@ h3 {
 
 /* ---------- FAQ ---------- */
 
-.faq {
-  max-width: 840px;
-}
-
 .faq details {
   border-bottom: 1px solid var(--line);
 }
