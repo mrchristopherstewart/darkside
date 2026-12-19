@@ -65,8 +65,8 @@ export function checkSupport(env = detectEnvironment()) {
         "ChromeOS computer. Mac support is in progress: see the FAQ to help test it.",
     };
   }
-  // Firefox (151 and later) and other non-Chromium browsers may have Web Serial, but none has been tried on a
-  // real puck yet. Refuse them until one has.
+  // Firefox (151 and later) and other non-Chromium browsers may have Web Serial, but none has been tried with
+  // the installer on a real puck yet (the updater has, in Firefox: see checkUpdaterSupport). Refuse them here.
   if (!chromium) {
     return {
       ok: false,
@@ -76,4 +76,26 @@ export function checkSupport(env = detectEnvironment()) {
     };
   }
   return { ok: true, reason: "ok", message: "" };
+}
+
+const FIREFOX_RE = /\bFirefox\/\d+/;
+export const MAC_UPDATE_NOTE = "Updating from a Mac has not been tested yet. If a transfer goes wrong, the updater's check " +
+  "should stop it before the puck restarts. The puck should stay in Update mode, so you can run the update again. Please " +
+  "report how it went (Copy diagnostics).";
+
+/**
+ * The updater's gate: checkSupport, plus two exceptions. Chromium on a Mac is allowed with a note, because every
+ * write is checked against an MD5 the chip computes before the puck restarts. Firefox is allowed: the updater was
+ * run on a real puck in Firefox 152 on Windows (2026-12-19). Firefox on a Mac gets the same note as Chromium.
+ * @returns {{ok: boolean, reason: string, message: string, note: string}}
+ */
+export function checkUpdaterSupport(env = detectEnvironment()) {
+  const gate = checkSupport(env);
+  const { userAgent = "", userAgentData, platform = "" } = env;
+  const isMac = /Mac/i.test(platform) || userAgentData?.platform === "macOS" || /Macintosh|Mac OS X/.test(userAgent);
+  if (gate.reason === "mac-chromium") return { ...gate, ok: true, note: MAC_UPDATE_NOTE };
+  if (gate.reason === "untested-browser" && FIREFOX_RE.test(userAgent)) {
+    return { ...gate, ok: true, note: isMac ? MAC_UPDATE_NOTE : "" };
+  }
+  return { ...gate, note: "" };
 }

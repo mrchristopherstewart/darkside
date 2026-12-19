@@ -25,8 +25,9 @@ The browser and website notes below describe the live site, which can be newer t
 - After a restore the puck switches itself off; one short press of the button brings the original software up.
 - The installer supports Chrome and Edge on Windows, Linux and ChromeOS. It refuses Mac for now (Chromium on macOS has
   been reported to corrupt data read from the puck) and refuses phones and tablets. The updater lets a Mac through,
-  untested, because every write it makes is checked against an MD5 the chip computes. Both refuse Firefox and other
-  non-Chromium browsers until one has been tested on a real puck (Firefox has had Web Serial since version 151).
+  untested, because every write it makes is checked against an MD5 the chip computes. The updater also allows Firefox
+  (tested on a real puck in Firefox 152 on Windows). The installer refuses Firefox and other non-Chromium browsers until its
+  backup has been tested there (Firefox has had Web Serial since version 151).
 - The installer fetches the firmware from the website, so download counts on this release page cover manual
   downloads only.
 

@@ -24,7 +24,7 @@ import {
   buildPartitionTable, checkPartitionTable, DARKSIDE_PARTITIONS, hasDarksideLayout, partitionTableSector,
 } from "../js/install/partitions.js";
 import { MAX_URL, redact, reportUrl } from "../js/install/report.js";
-import { BLOCKED_EVENTS, checkSupport } from "../js/install/support.js";
+import { BLOCKED_EVENTS, MAC_UPDATE_NOTE, checkSupport, checkUpdaterSupport } from "../js/install/support.js";
 import { FastTransport } from "../js/install/transport.js";
 import { ESPLoader } from "../js/vendor/esptool-js/bundle.js";
 
@@ -610,7 +610,10 @@ test("static: only guard-install.js reaches the loader's write paths; no erase o
   const updater = readFileSync(join(web, "js", "updater.js"), "utf8");
   assert.doesNotMatch(updater, /https?:\/\/[^"']*esptool/, "updater must use the vendored esptool-js");
   assert.match(updater, /bufferSize/);
-  assert.match(updater, /gate\.reason === "mac-chromium" \? \{ \.\.\.gate, ok: true \}/, "the updater lets Chromium on macOS through");
+  assert.match(updater, /const support = checkUpdaterSupport\(\);/, "the updater uses its own gate (Mac Chromium and Firefox allowed)");
+  const app = readFileSync(join(web, "js", "install", "app.js"), "utf8");
+  assert.doesNotMatch(app, /checkUpdaterSupport/, "the installer never uses the updater's gate");
+  assert.match(app, /const gate = checkSupport\(\);/, "the installer keeps the strict gate");
   for (const page of ["install.html", "update.html"]) {
     const html = readFileSync(join(web, page), "utf8");
     assert.match(html, /http-equiv="Content-Security-Policy"[^>]*script-src 'self'/, `${page} CSP`);
@@ -1338,7 +1341,7 @@ test("static: hardware behaviour not yet seen from a browser is hedged, never st
   const app = readFileSync(join(web, "js", "install", "app.js"), "utf8");
   assert.match(app, /The puck is probably off/);
   assert.match(app, /its power should still be held on and it should be waiting/);
-  assert.match(readFileSync(join(web, "js", "updater.js"), "utf8"), /The puck should stay in Update mode/);
+  assert.match(readFileSync(join(web, "js", "install", "support.js"), "utf8"), /The puck should stay in Update mode/);
 });
 
 test("static: update.html links to the installer and hedges what it has not seen", () => {
@@ -1556,6 +1559,16 @@ test("browser gate", () => {
   assert.equal(g({ userAgent: android, platform: "Linux armv8l", hasSerial: true }), "mobile");
   assert.equal(g({ userAgent: macChrome, platform: "MacIntel", maxTouchPoints: 5, hasSerial: true }), "mobile");
   assert.match(checkSupport({ userAgent: macChrome, platform: "MacIntel", hasSerial: true }).message, /0xFF/);
+  // The updater: Firefox allowed (tested on a puck), Mac with a note, everything else as the installer.
+  const u = (env) => { const r = checkUpdaterSupport(env); return [r.ok, r.reason, r.note === MAC_UPDATE_NOTE]; };
+  assert.deepEqual(u({ userAgent: winFirefox, platform: "Win32", hasSerial: true }), [true, "untested-browser", false]);
+  assert.deepEqual(u({ userAgent: macFirefox, platform: "MacIntel", hasSerial: true }), [true, "untested-browser", true]);
+  assert.deepEqual(u({ userAgent: macChrome, platform: "MacIntel", hasSerial: true }), [true, "mac-chromium", true]);
+  assert.deepEqual(u({ userAgent: win, platform: "Win32", hasSerial: true }), [true, "ok", false]);
+  const safariSerial = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
+  assert.deepEqual(u({ userAgent: safariSerial, platform: "MacIntel", hasSerial: true }), [false, "untested-browser", false]);
+  assert.deepEqual(u({ userAgent: winFirefox, platform: "Win32", hasSerial: false }), [false, "no-serial", false]);
+  assert.deepEqual(u({ userAgent: android, hasSerial: true }), [false, "mobile", false]);
 });
 
 // ---------- plan, partition table, manifest, firmware, report ----------

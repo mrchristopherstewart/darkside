@@ -19,8 +19,10 @@ The firmware version and the website are tracked together: website-only changes 
   site footer.
 
 ### Changed
-- The installer and updater now refuse Firefox and other non-Chromium browsers until one has been tested on a real
-  puck. Firefox has had Web Serial since version 151.
+- The installer refuses Firefox and other non-Chromium browsers until its backup has been tested there. Firefox
+  has had Web Serial since version 151.
+- The updater allows Firefox: an update was run on a real puck in Firefox 152 on Windows. Other browser engines
+  stay refused.
 - The Mac FAQ now invites Mac owners to help test. Chrome and Edge on macOS stay blocked in the installer.
 
 ## [1.0.0-rc2] - 2026-12-18
